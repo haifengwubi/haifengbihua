@@ -9,6 +9,14 @@ authors:
     alias: "SUN Haifeng"
 version: "1.0"
 date-released: "2026-12-20"
+doi: 10.5281/zenodo.25451013
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25451013
+    description: "1.0 版 Version 1.0"
+  - type: doi
+    value: 10.5281/zenodo.25451012
+    description: "所有版本，总指向最新一版 All versions, resolving to the latest"
 license: BSD-3-Clause
 repository-code: "https://github.com/haifengwubi/haifengbihua"
 url: "https://okuc.net/haifengwubi/"

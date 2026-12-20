@@ -106,7 +106,9 @@ U+5316	化	3280	3235,3215
 
 ## 引用
 
-> 孙海峰. 海峰笔画：全汉字笔画码表[DS/OL]. 版本 1.0. 2026. https://github.com/haifengwubi/haifengbihua.
+> 孙海峰. 海峰笔画：全汉字笔画码表[DS/OL]. 版本 1.0. 2026. https://github.com/haifengwubi/haifengbihua. DOI:10.5281/zenodo.25451013.
+
+1.0 版的 DOI 是 [10.5281/zenodo.25451013](https://doi.org/10.5281/zenodo.25451013)；[10.5281/zenodo.25451012](https://doi.org/10.5281/zenodo.25451012) 代表所有版本，总指向最新一版。两者都由 Zenodo 存档。
 
 也可以用仓库页面上的“Cite this repository”。
 

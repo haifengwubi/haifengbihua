@@ -1,0 +1,45 @@
+name: 校验
+
+# 每次推送和拉取请求都核对码表格式，并由全表重新生成简化版、与仓库里的比对。
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 核对码表
+        run: |
+          python3 -I - <<'PY'
+          import re, sys
+          def rows(p, digits):
+              out = []
+              for n, l in enumerate(open(p, encoding='utf-8', newline=''), 1):
+                  if not l.endswith('\n') or l.endswith('\r\n'):
+                      sys.exit(f'{p} 第 {n} 行：换行符应为 LF')
+                  l = l[:-1]
+                  if l.startswith('#'):
+                      continue
+                  f = l.split('\t')
+                  if len(f) != 4 or f[0] != 'U+%04X' % ord(f[1][:1] or ' ') or len(f[1]) != 1:
+                      sys.exit(f'{p} 第 {n} 行：格式不对')
+                  for c in [f[2]] + ([] if f[3] == '' else f[3].split(',')):
+                      if not re.fullmatch(f'[{digits}]+', c):
+                          sys.exit(f'{p} 第 {n} 行：码 {c!r} 不合规')
+                      if digits == '0-9' and sum(ch in '67890' for ch in c) == 1:
+                          sys.exit(f'{p} 第 {n} 行：码 {c} 只有一个交叉态码元')
+                  out.append(f[1])
+              if len(out) != len(set(out)):
+                  sys.exit(f'{p}：有重复的字')
+              return out
+          a = rows('全汉字笔画码表.txt', '0-9')
+          b = rows('全汉字笔画码表_简化版.txt', '1-5')
+          if a != b:
+              sys.exit('全表与简化版的字或次序不一致')
+          print(f'两表各 {len(a)} 个字符，格式无误')
+          PY
+          python3 -I tools/make_bihua_simple.py 全汉字笔画码表.txt "$RUNNER_TEMP/simple.txt"
+          cmp "$RUNNER_TEMP/simple.txt" 全汉字笔画码表_简化版.txt && echo '简化版与由全表生成的结果逐字节相同'

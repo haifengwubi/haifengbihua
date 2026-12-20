@@ -1,0 +1,77 @@
+name: 发布
+
+# 推送形如 v1.0 的标签时运行，也可以在 Actions 页面手动运行（版本号取自码表第一行，标签随发布建立）。
+# 核对版本号，重新生成简化版并比对，然后建立 GitHub Release。
+# 发布页的文件名用英文，内容与仓库里对应的文件逐字节相同。
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 核对版本号和码表
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver=$(head -n1 全汉字笔画码表.txt | sed -n 's/^# 全汉字笔画码表 \([0-9][0-9.]*\)$/\1/p')
+          [ -n "$ver" ] || { echo "全表第一行没有版本号" >&2; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            [ "$GITHUB_REF_NAME" = "v$ver" ] || { echo "标签 $GITHUB_REF_NAME 与码表版本 $ver 不一致" >&2; exit 1; }
+          elif gh release view "v$ver" >/dev/null 2>&1; then
+            echo "v$ver 已经发布过" >&2; exit 1
+          fi
+          echo "TAG=v$ver" >> "$GITHUB_ENV"
+          for f in 全汉字笔画码表.txt 全汉字笔画码表_简化版.txt; do
+            [ "$(head -n1 "$f")" = "# 全汉字笔画码表 $ver" ] || { echo "$f 的版本与 $ver 不一致" >&2; exit 1; }
+          done
+          grep -qx "version: \"$ver\"" CITATION.cff || { echo "CITATION.cff 的版本与标签不一致" >&2; exit 1; }
+          grep -q "^## $ver（" CHANGELOG.md || { echo "CHANGELOG.md 里没有 $ver 一节" >&2; exit 1; }
+          python3 -I tools/make_bihua_simple.py 全汉字笔画码表.txt "$RUNNER_TEMP/simple.txt"
+          cmp "$RUNNER_TEMP/simple.txt" 全汉字笔画码表_简化版.txt
+
+      - name: 准备发布文件
+        run: |
+          set -euo pipefail
+          mkdir -p build/release
+          cp 全汉字笔画码表.txt build/release/stroke-haifeng10.txt
+          cp 全汉字笔画码表_简化版.txt build/release/stroke-haifeng5.txt
+          cp 海峰笔画编码规范.txt build/release/haifengbihua-spec.txt
+          cd build/release
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: 从 CHANGELOG 取出本版说明
+        run: |
+          python3 - <<'PY' > build/notes.md
+          import os, re
+          ver = os.environ['TAG'][1:]
+          text = open('CHANGELOG.md', encoding='utf-8').read()
+          m = re.search(r'^## ' + re.escape(ver) + r'(?![0-9.]).*?$(.*?)(?=^## |\Z)', text, re.S | re.M)
+          print(m.group(1).strip() if m else '')
+          print()
+          print('| 文件 | 内容 |')
+          print('| --- | --- |')
+          print('| `stroke-haifeng10.txt` | 全汉字笔画码表.txt：全表，全息码 |')
+          print('| `stroke-haifeng5.txt` | 全汉字笔画码表_简化版.txt：简化版 |')
+          print('| `haifengbihua-spec.txt` | 海峰笔画编码规范.txt |')
+          print()
+          print('各文件的内容与仓库里对应的文件逐字节相同，SHA-256 校验值见 SHA256SUMS.txt。')
+          PY
+          cat build/notes.md
+
+      - name: 建立 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" build/release/* --target "$GITHUB_SHA" \
+            --title "海峰笔画 ${TAG#v}" \
+            --notes-file build/notes.md

@@ -47,7 +47,7 @@ final class CandidateView: NSView {
             .font: wordFont,
             .foregroundColor: selected ? NSColor.white : NSColor.labelColor,
         ])
-        if !item.hint.isEmpty {
+        if !item.hint.isEmpty || item.last != nil {
             let plain = selected ? NSColor.white.withAlphaComponent(0.75) : NSColor.secondaryLabelColor
             let cross = selected ? NSColor.systemYellow : NSColor.systemOrange
             text.append(NSAttributedString(string: " ", attributes: [.font: hintFont]))
@@ -57,8 +57,11 @@ final class CandidateView: NSView {
                     .font: hintFont, .foregroundColor: color,
                 ]))
             }
-            if item.more {
+            if item.more || item.last != nil {
                 text.append(NSAttributedString(string: "…", attributes: [.font: hintFont, .foregroundColor: plain]))
+            }
+            if let last = item.last {
+                text.append(NSAttributedString(string: StrokeEngine.shape(last), attributes: [.font: hintFont, .foregroundColor: plain]))
             }
         }
         return text

@@ -30,11 +30,18 @@ struct EngineConfig {
 }
 
 /// 候选窗上的一个候选：字；提示（码元，1 至 0 的字节），提示截短了没有，相交的码元换不换色。
+/// 取用的是六码时，last 是末笔：提示写成“还没打的前几笔…末笔”，省略号表示中间跳过了几笔。
 struct PanelItem {
     let text: String
     let hint: [UInt8]
     let more: Bool
     let colorCross: Bool
+    var last: UInt8? = nil
+
+    /// 提示写成笔形，交叉的加“+”（自检、日志用；候选窗另按颜色画）。
+    var hintText: String {
+        StrokeEngine.spell(hint) + (last.map { "…" + StrokeEngine.shape($0) } ?? (more ? "…" : ""))
+    }
 }
 
 /// 交给打字规则的键。
@@ -119,17 +126,26 @@ final class StrokeEngine {
             let text = table.text(c.char)
             var hint: [UInt8] = []
             var color = false
+            var last: UInt8? = nil
             if system == .simplified && config.showHolographic {
                 if let scalar = text.unicodeScalars.first, let main = tables(.holographic).mainCode(of: scalar.value) {
                     hint = Array(main)
                     color = true
                 }
             } else if !c.exact {
-                hint = Array(table.code(ofRow: c.row).dropFirst(code.count))
+                let rowCode = table.code(ofRow: c.row)
+                let kind = table.kind(ofRow: c.row)
+                if (kind == 1 || kind == 3) && rowCode.count == 6 {
+                    // 六码（前五笔加末笔）：前五笔里还没打的照写，再写省略号和末笔
+                    hint = Array(rowCode.prefix(5).dropFirst(code.count))
+                    last = rowCode.last
+                } else {
+                    hint = Array(rowCode.dropFirst(code.count))
+                }
             }
-            let more = hint.count > 8
+            let more = last == nil && hint.count > 8
             if more { hint = Array(hint.prefix(8)) }
-            return PanelItem(text: text, hint: hint, more: more, colorCross: color)
+            return PanelItem(text: text, hint: hint, more: more, colorCross: color, last: last)
         }
     }
 

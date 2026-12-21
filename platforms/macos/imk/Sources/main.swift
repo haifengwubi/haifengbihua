@@ -172,10 +172,11 @@ func selftest(_ casesPath: String?) -> Int32 {
 
     // 按键：规格第八节的例子（默认键位、每页 5 个，调频关闭，除非另说）
     let memory = UserFrequency(directory: nil)
-    func engine(_ system: StrokeSystem, layout: KeyLayout = .letters, frequency: Bool = false, holo: Bool = false) -> StrokeEngine {
+    func engine(_ system: StrokeSystem, layout: KeyLayout = .letters, frequency: Bool = false, holo: Bool = false,
+                pageSize: Int = 5) -> StrokeEngine {
         StrokeTables.applyUse([:])
         let e = StrokeEngine(frequency: memory)
-        e.config = EngineConfig(system: system, layout: layout, pageSize: 5, vertical: false, adjustFrequency: frequency,
+        e.config = EngineConfig(system: system, layout: layout, pageSize: pageSize, vertical: false, adjustFrequency: frequency,
                                 showHolographic: holo, beep: false, halfWidthPunctuation: false, switchCommitsCode: true)
         return e
     }
@@ -309,6 +310,42 @@ func selftest(_ casesPath: String?) -> Int32 {
     _ = type(e, "h b f j")
     let hints = e.pageItems.map { StrokeEngine.spell($0.hint) }
     check(hints.first == "" && hints.dropFirst().allSatisfy { !$0.isEmpty }, "全息码的提示：正好打完的不写，其余写还没打的码：\(hints.joined(separator: "、"))")
+
+    // 提示的写法（规格第五节第 3 条）：六码在末笔前加省略号
+    e = engine(.holographic)
+    _ = type(e, "h")
+    func hintOf(_ e: StrokeEngine, _ ch: String) -> String { e.pageItems.first { $0.text == ch }?.hintText ?? "（不在本页）" }
+    check(hintOf(e, "上") == "一一" && hintOf(e, "是") == "乙一一一…丶",
+          "全息码 H：“上”旁边写“\(hintOf(e, "上"))”，“是”旁边写“\(hintOf(e, "是"))”")
+    e = engine(.holographic)
+    _ = type(e, "y y")
+    check(hintOf(e, "海") == "一丿一…丶", "全息码 Y Y：“海”旁边写“\(hintOf(e, "海"))”")
+    e = engine(.simplified, holo: true)
+    _ = type(e, "g h")
+    check(hintOf(e, "十") == "一+丨+" && hintOf(e, "丁") == "一丨" && hintOf(e, "地") == "一+丨+一乙+丨+乙+",
+          "简化码显示全息码 G H：“十”\(hintOf(e, "十"))、“丁”\(hintOf(e, "丁"))、“地”\(hintOf(e, "地"))")
+
+    // 每页 9 个（默认）的例子（规格第八节第 2 条）
+    func nine(_ system: StrokeSystem, _ keys: String) -> StrokeEngine {
+        let e = engine(system, pageSize: 9)
+        _ = type(e, keys)
+        return e
+    }
+    e = nine(.simplified, "g")
+    check(list(texts(e)) == "一 不 在 有 来 地 大 到 要" && Array(texts(e, page: 1).prefix(3)) == ["⼀", "㇀", "㇐"],
+          "每页 9 个，简化码 G：第一页 \(list(texts(e)))，第二页开头 \(list(Array(texts(e, page: 1).prefix(3))))")
+    e = nine(.simplified, "g h")
+    check(list(texts(e)) == "十 丁 丅 𬂛 𬺰 𠃎 地 要 去" && Array(texts(e, page: 1).prefix(2)) == ["⼗", "〸"],
+          "每页 9 个，简化码 G H：第一页 \(list(texts(e)))，第二页开头 \(list(Array(texts(e, page: 1).prefix(2))))")
+    e = nine(.holographic, "f j")
+    check(list(texts(e)) == "十 𬂛 𬺰 地 去 过 都 起 把" && Array(texts(e, page: 1).prefix(2)) == ["⼗", "〸"],
+          "每页 9 个，全息码 F J：第一页 \(list(texts(e)))，第二页开头 \(list(Array(texts(e, page: 1).prefix(2))))")
+    e = nine(.holographic, "h")
+    check(list(texts(e)) == "丨 亅 是 上 里 时 国 小 中" && Array(texts(e, page: 1).prefix(3)) == ["⼁", "⼅", "〡"],
+          "每页 9 个，全息码 H：第一页 \(list(texts(e)))，第二页开头 \(list(Array(texts(e, page: 1).prefix(3))))")
+    e = nine(.simplified, "t g n y")
+    check(list(e.allCandidates.map { $0.text }) == "长 迄 𢖴 𨑞 𱝾 𲈤 ⻓" && list(texts(e)) == "长 迄 𢖴 𨑞 𱝾 𲈤 ⻓",
+          "每页 9 个，简化码 T G N Y：候选 \(list(e.allCandidates.map { $0.text }))，都在第一页")
 
     StrokeTables.applyUse([:])
     print(failed ? "自检没有通过" : "自检全部通过")

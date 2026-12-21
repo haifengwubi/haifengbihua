@@ -211,10 +211,6 @@ bool StrokeTable::Load(const std::string &bytes)
         _rowStart[r] = starts[o]; _rowLen[r] = lens[o]; _rowChar[r] = chars[o]; _rowRank[r] = ranks[o]; _rowKind[r] = kinds[o];
     }
     size_t count = _scalars.size();
-    _mainRow.assign(count, -1);
-    for (size_t r = 0; r < rows; ++r) {
-        if (_rowKind[r] == 0 && _mainRow[_rowChar[r]] < 0) _mainRow[_rowChar[r]] = static_cast<int32_t>(r);
-    }
     _useCount.assign(count, 0);
     _bestGen.assign(count, 0);
     _bestExact.assign(count, 0);
@@ -233,14 +229,6 @@ int32_t StrokeTable::CharIndex(char32_t scalar) const
 {
     auto it = _indexOf.find(scalar);
     return it == _indexOf.end() ? -1 : it->second;
-}
-
-bool StrokeTable::MainCode(char32_t scalar, std::string *code) const
-{
-    int32_t c = CharIndex(scalar);
-    if (c < 0 || _mainRow[c] < 0) return false;
-    *code = Code(_mainRow[c]);
-    return true;
 }
 
 size_t StrokeTable::LowerBound(const std::string &prefix) const
@@ -426,13 +414,7 @@ std::vector<PanelItem> StrokeEngine::Items(int page) const
         PanelItem item;
         char32_t scalar = table.Scalar(c.ch);
         item.text = std::u32string(1, scalar);
-        if (_system == StrokeSystem::Simplified && config.showHolographic) {
-            std::string main;
-            if (_tables.Table(StrokeSystem::Holographic).MainCode(scalar, &main)) {
-                item.hint = main;
-                item.colorCross = true;
-            }
-        } else if (!c.exact) {
+        if (!c.exact) {
             std::string rowCode = table.Code(c.row);
             uint8_t kind = table.Kind(c.row);
             if ((kind == 1 || kind == 3) && rowCode.size() == 6) {
@@ -486,13 +468,13 @@ EngineOutcome StrokeEngine::Handle(const EngineKey &key)
     switch (key.kind) {
     case KeyKind::Letter: {
         char unit = config.layout == KeyLayout::Letters ? LetterUnit(key.ch) : 0;
-        if (unit) return Stroke(unit, key.ch);
+        if (unit && IsStroke(unit)) return Stroke(unit, key.ch);
         return composing ? consumed : pass;
     }
     case KeyKind::Upper:
         return composing ? consumed : pass;
     case KeyKind::Digit:
-        if (config.layout == KeyLayout::Digits) return Stroke(Unit(key.digit), static_cast<char32_t>(U'0' + key.digit));
+        if (config.layout == KeyLayout::Digits) return StrokeDigit(key.digit);
         if (composing) return Select(key.digit == 0 ? 10 : key.digit);
         _afterDigit = true;
         return pass;
@@ -500,7 +482,7 @@ EngineOutcome StrokeEngine::Handle(const EngineKey &key)
         if (config.layout == KeyLayout::Digits && composing) return Select(key.digit == 0 ? 10 : key.digit);
         return SymbolKey(key.ch, wasAfterDigit);
     case KeyKind::KeypadDigit:
-        return Stroke(Unit(key.digit), static_cast<char32_t>(U'0' + key.digit));
+        return StrokeDigit(key.digit);
     case KeyKind::KeypadPlus:
         return composing ? Move(1) : pass;
     case KeyKind::KeypadMinus:
@@ -549,15 +531,16 @@ bool StrokeEngine::Eats(const EngineKey &key) const
     bool composing = Composing();
     switch (key.kind) {
     case KeyKind::Letter:
-        if (config.layout == KeyLayout::Letters && LetterUnit(key.ch)) return true;   // 笔画键：没有候选时也收下，不再收这一笔
+        // 笔画键：没有候选时也收下，不再收这一笔
+        if (config.layout == KeyLayout::Letters && LetterUnit(key.ch) && IsStroke(LetterUnit(key.ch))) return true;
         return composing;
     case KeyKind::Digit:
-        return config.layout == KeyLayout::Digits || composing;
+        return composing || (config.layout == KeyLayout::Digits && IsStroke(Unit(key.digit)));
     case KeyKind::ShiftDigit:
         if (config.layout == KeyLayout::Digits && composing) return true;
         return SymbolEats(key.ch, _afterDigit);
     case KeyKind::KeypadDigit:
-        return true;
+        return composing || IsStroke(Unit(key.digit));
     case KeyKind::Minus:
         return composing || SymbolEats(U'-', _afterDigit);
     case KeyKind::Equal:
@@ -577,7 +560,8 @@ bool StrokeEngine::Eats(const EngineKey &key) const
 
 void StrokeEngine::NotePassed(const EngineKey &key)
 {
-    _afterDigit = key.kind == KeyKind::Digit && config.layout == KeyLayout::Letters && !Composing();
+    // 能走到这里的数字都是没有收的：字母键位时的主键盘数字，用简化码时的 6 至 0
+    _afterDigit = (key.kind == KeyKind::Digit || key.kind == KeyKind::KeypadDigit) && !Composing();
 }
 
 EngineOutcome StrokeEngine::Choose(int index)
@@ -600,19 +584,24 @@ std::u32string StrokeEngine::EndComposition(bool keepLetters)
     return letters;
 }
 
-char StrokeEngine::Merge(char unit)
+bool StrokeEngine::IsStroke(char unit) const
 {
-    // 简化码：交叉的码元并到不交叉的（6→1，7→2，8→3，9→4，0→5）
-    if (unit >= '6' && unit <= '9') return static_cast<char>(unit - 5);
-    if (unit == '0') return '5';
-    return unit;
+    return (Composing() ? _system : config.system) == StrokeSystem::Holographic || !IsCrossing(unit);
+}
+
+EngineOutcome StrokeEngine::StrokeDigit(int digit)
+{
+    const char unit = Unit(digit);
+    if (IsStroke(unit)) return Stroke(unit, static_cast<char32_t>(U'0' + digit));
+    if (Composing()) return EngineOutcome{true, U""};
+    _afterDigit = true;
+    return EngineOutcome{false, U""};
 }
 
 EngineOutcome StrokeEngine::Stroke(char unit, char32_t raw)
 {
     if (_code.empty()) _system = config.system;   // 设置里换了码，从下一个字起生效
-    char u = _system == StrokeSystem::Simplified ? Merge(unit) : unit;
-    std::string next = _code + u;
+    std::string next = _code + unit;
     if (!_tables.Table(_system).HasPrefix(next)) {
         if (config.beep && beepSound) beepSound();
         return EngineOutcome{true, U""};

@@ -23,7 +23,6 @@ struct HfbhSettings
     DWORD system;                // 码：简化码（默认）、全息码。从下一个字起生效
     DWORD layout;                // 键位：字母（默认）、主键盘数字行
     DWORD adjustFrequency;       // 调频：用过的字往前排（默认开）
-    DWORD showHolographic;       // 用简化码时在候选旁边写全息码（默认开）
     DWORD noCandidateBeep;       // 没有候选时提示音（默认关）
     // 外观
     DWORD vertical;              // 候选窗垂直排列（默认竖排）
@@ -41,7 +40,6 @@ struct HfbhSettings
 #define HFBH_S_SYSTEM          L"StrokeSystem"
 #define HFBH_S_LAYOUT          L"KeyLayout"
 #define HFBH_S_ADJUSTFREQ      L"AdjustFrequency"
-#define HFBH_S_SHOWHOLO        L"ShowHolographic"
 #define HFBH_S_BEEP            L"NoCandidateBeep"
 #define HFBH_S_VERTICAL        L"CandidateVertical"
 #define HFBH_S_FONTSIZE        L"CandidateFontSize"

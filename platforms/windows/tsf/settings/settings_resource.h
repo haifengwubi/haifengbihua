@@ -14,11 +14,10 @@
 
 #define IDC_SYSTEM              1101
 #define IDC_LAYOUT              1102
-#define IDC_SHOWHOLO            1103
-#define IDC_BEEP                1104
-#define IDC_ADJUSTFREQ          1105
-#define IDC_CLEARFREQ           1106
-#define IDC_ABOUT               1107
+#define IDC_BEEP                1103
+#define IDC_ADJUSTFREQ          1104
+#define IDC_CLEARFREQ           1105
+#define IDC_ABOUT               1106
 
 #define IDC_SWITCHKEY           1201
 #define IDC_SWITCHCODE          1202

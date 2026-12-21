@@ -151,9 +151,8 @@ namespace
 
     void InitStroke(HWND dlg)
     {
-        FillCombo(dlg, IDC_SYSTEM, { L"简化码（横竖撇点折五类）", L"全息码（另分相交的五类）" }, g_saved.system == HFBH_SYSTEM_HOLOGRAPHIC ? 1 : 0);
+        FillCombo(dlg, IDC_SYSTEM, { L"五画（简化码）", L"十画（全息码，另分相交的五类）" }, g_saved.system == HFBH_SYSTEM_HOLOGRAPHIC ? 1 : 0);
         FillCombo(dlg, IDC_LAYOUT, { L"字母", L"主键盘数字行" }, g_saved.layout == HFBH_LAYOUT_DIGITS ? 1 : 0);
-        Check(dlg, IDC_SHOWHOLO, g_saved.showHolographic);
         Check(dlg, IDC_BEEP, g_saved.noCandidateBeep);
         Check(dlg, IDC_ADJUSTFREQ, g_saved.adjustFrequency);
         WCHAR about[160];
@@ -173,7 +172,6 @@ namespace
     {
         SaveIfChanged(HFBH_S_SYSTEM, ComboIndex(dlg, IDC_SYSTEM) == 1 ? HFBH_SYSTEM_HOLOGRAPHIC : HFBH_SYSTEM_SIMPLIFIED, &g_saved.system);
         SaveIfChanged(HFBH_S_LAYOUT, ComboIndex(dlg, IDC_LAYOUT) == 1 ? HFBH_LAYOUT_DIGITS : HFBH_LAYOUT_LETTERS, &g_saved.layout);
-        SaveIfChanged(HFBH_S_SHOWHOLO, Checked(dlg, IDC_SHOWHOLO), &g_saved.showHolographic);
         SaveIfChanged(HFBH_S_BEEP, Checked(dlg, IDC_BEEP), &g_saved.noCandidateBeep);
         SaveIfChanged(HFBH_S_ADJUSTFREQ, Checked(dlg, IDC_ADJUSTFREQ), &g_saved.adjustFrequency);
     }

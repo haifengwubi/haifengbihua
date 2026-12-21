@@ -17,9 +17,8 @@
 struct CandidateViewItem
 {
     std::wstring text;
-    std::wstring hint;                               // 提示：笔形，交叉的加“+”，省略号和末笔也在里面；没有时为空
-    std::vector<std::pair<UINT32, UINT32>> cross;    // 提示里要换色的段（起点、长度）：交叉的笔画
-    WCHAR index[4] = {};                             // 序号，如 L"1"
+    std::wstring hint;      // 提示：笔形，交叉的加“+”，省略号和末笔也在里面；没有时为空
+    WCHAR index[4] = {};    // 序号，如 L"1"
 };
 
 struct CandidateView
@@ -70,7 +69,6 @@ private:
         IDWriteTextLayout *hint;
         float indexBaseline, textBaseline, hintBaseline;
         float indexWidth, textWidth;
-        std::vector<std::pair<UINT32, UINT32>> cross;
     };
 
     void ReleaseLayouts();
@@ -103,7 +101,5 @@ private:
     BOOL _highContrast;
     BOOL _drawBorder;
     D2D1_COLOR_F _background, _text, _index, _hintColor, _hover, _border, _accent, _accentText, _arrow;
-    D2D1_COLOR_F _cross, _crossSelected;   // 提示里交叉的笔画
-    BOOL _colorCross;
     COLORREF _borderColorRef;
 };

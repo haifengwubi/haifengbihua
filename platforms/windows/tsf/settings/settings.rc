@@ -38,12 +38,10 @@ BEGIN
     LTEXT           "换了从下一个字起生效。", IDC_STATIC, 50, 24, 184, 10
     LTEXT           "键位：", IDC_STATIC, 7, 42, 40, 10
     COMBOBOX        IDC_LAYOUT, 50, 40, 184, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "字母：G H T Y N 打横、竖、撇、点、折，F J R U B 打相交的横、竖、撇、点、折，数字键选字。主键盘数字行：1 至 5 打横竖撇点折，6 至 0 打相交的，Shift 加数字选字。数字锁定打开时，小键盘的数字也打笔画。用简化码时，相交的键并到不相交的五类。", IDC_STATIC, 18, 56, 216, 52
-    AUTOCHECKBOX    "用简化码时显示全息码", IDC_SHOWHOLO, 7, 114, 227, 10
-    LTEXT           "在候选旁边写出这个字的全息码，相交的笔画换一种颜色。", IDC_STATIC, 18, 126, 216, 18
-    AUTOCHECKBOX    "没有候选时提示音", IDC_BEEP, 7, 148, 227, 10
-    AUTOCHECKBOX    "调频：用过的字往前排", IDC_ADJUSTFREQ, 7, 164, 227, 10
-    PUSHBUTTON      "清空调频记录", IDC_CLEARFREQ, 18, 178, 84, 15
+    LTEXT           "字母：G H T Y N 打横、竖、撇、点、折，数字键选字。主键盘数字行：1 至 5 打横、竖、撇、点、折，Shift 加数字选字。数字锁定打开时，小键盘的数字也打笔画。十画另用 F J R U B（6 至 0）打相交的横、竖、撇、点、折。", IDC_STATIC, 18, 56, 216, 52
+    AUTOCHECKBOX    "没有候选时提示音", IDC_BEEP, 7, 116, 227, 10
+    AUTOCHECKBOX    "调频：用过的字往前排", IDC_ADJUSTFREQ, 7, 132, 227, 10
+    PUSHBUTTON      "清空调频记录", IDC_CLEARFREQ, 18, 146, 84, 15
     LTEXT           "码表与程序以 BSD 三条款许可发布。", IDC_STATIC, 7, 214, 238, 10
     CONTROL         "", IDC_ABOUT, "SysLink", WS_TABSTOP, 7, 228, 238, 10
 END

@@ -40,7 +40,7 @@
 | `全汉字笔画码表_简化版.txt` | 简化码，由全表生成。容错码 13,326 个 |
 | `海峰笔画编码规范.txt` | 规则、依据、编制过程 |
 | `tools/make_bihua_simple.py` | 由全表生成简化版 |
-| `tools/export_linux.py` | 由全表生成 ibus-table、Fcitx 5 用的输入法码表 `stroke-haifeng5`（简化码）和 `stroke-haifeng10`（全息码）。只有单字 |
+| `tools/export_linux.py` | 由全表生成 ibus-table、Fcitx 5 用的输入法码表 `stroke-haifeng5`（海峰笔画，简化码）和 `stroke-haifeng10`（海峰十画，全息码）。只有单字 |
 | `tools/char_order.txt` | 输入法码表排候选先后用的单字次序表，由 `tools/make_char_order.py` 生成，来源见 NOTICE.md |
 | `tools/lookup_ref.py` | 输入法查码的参考实现；生成程序用码表和检验用例 |
 | `tests/lookup_cases.tsv` | 查码的检验用例 |
@@ -110,16 +110,16 @@ U+5316	化	3280	3235,3215
 
 **macOS 11 及以后**：在“终端”里运行 `curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash`；或下载 `HaifengBihua-macOS.zip`（Apple 芯片与 Intel 通用），解压后双击“海峰笔画”。两种都只装在当前账户下，不需要管理员密码，装好即启用并切换到“海峰笔画”。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”点“仍要打开”，再打开一次；用终端命令安装不会被拦。说明见 [platforms/macos/README.md](platforms/macos/README.md)。
 
-Windows、macOS 上只有一个输入法“海峰笔画”，简化码、全息码在设置里选（默认简化码），可与海峰五笔同时装。
+Windows、macOS 上只有一个输入法“海峰笔画”，在设置里选五画（简化码，默认）或十画（全息码），可与海峰五笔同时装。
 
-**Linux**：IBus、Fcitx 5 的两张码表：
+**Linux**：两张码表各是一个输入法，“海峰笔画”打五画（简化码），“海峰十画”打十画（全息码）：
 
-| 框架 | 简化码 | 全息码 |
+| 框架 | 海峰笔画 | 海峰十画 |
 | --- | --- | --- |
 | IBus（GNOME 等桌面） | `ibus-table-stroke-haifeng` | `ibus-table-stroke-haifeng10` |
 | Fcitx 5（KDE 等桌面） | `fcitx5-table-stroke-haifeng` | `fcitx5-table-stroke-haifeng10` |
 
-各有 deb、rpm。装好后在输入法设置里添加“海峰笔画（简化码）”或“海峰笔画（全息码）”，照笔顺用 g h t y n 打横竖撇点折，全息码另用 f j r u b 打相交的笔画。打错了、没有候选的时候按退格，不要按空格。安装命令和用法见 [platforms/linux/README.md](platforms/linux/README.md)。
+各有 deb、rpm。装好后在输入法设置里添加“海峰笔画”或“海峰十画”，照笔顺用 g h t y n 打横竖撇点折，海峰十画另用 f j r u b 打相交的笔画。打错了、没有候选的时候按退格，不要按空格。安装命令和用法见 [platforms/linux/README.md](platforms/linux/README.md)。
 
 ## 来历
 

@@ -172,12 +172,12 @@ func selftest(_ casesPath: String?) -> Int32 {
 
     // 按键：规格第八节的例子（默认键位、每页 5 个，调频关闭，除非另说）
     let memory = UserFrequency(directory: nil)
-    func engine(_ system: StrokeSystem, layout: KeyLayout = .letters, frequency: Bool = false, holo: Bool = false,
+    func engine(_ system: StrokeSystem, layout: KeyLayout = .letters, frequency: Bool = false,
                 pageSize: Int = 5) -> StrokeEngine {
         StrokeTables.applyUse([:])
         let e = StrokeEngine(frequency: memory)
         e.config = EngineConfig(system: system, layout: layout, pageSize: pageSize, vertical: false, adjustFrequency: frequency,
-                                showHolographic: holo, beep: false, halfWidthPunctuation: false, switchCommitsCode: true)
+                                beep: false, halfWidthPunctuation: false, switchCommitsCode: true)
         return e
     }
     func keys(_ script: String) -> [EngineKey] {
@@ -250,9 +250,16 @@ func selftest(_ casesPath: String?) -> Int32 {
     let ghFirst = list(texts(e)), ghSecond = list(texts(e, page: 1))
     check(ghFirst == "十 丁 丅 𬂛 𬺰" && exacts(e) == [true, true, true, true, true] && ghSecond == "𠃎 ⼗ 〸 地 要",
           "简化码 G H：第一页 \(ghFirst)，第二页 \(ghSecond)")
+    // 用简化码时 F J R U B、6 至 0 不是笔画键：没有在打码时交给程序，打码中不收
     e = engine(.simplified)
-    _ = type(e, "f j")
-    check(list(texts(e)) == ghFirst && list(texts(e, page: 1)) == ghSecond, "简化码 F J 与 G H 相同")
+    let idle = [type(e, "f"), type(e, "b"), type(e, "K6"), type(e, "K0")]
+    _ = type(e, "g h f j r u b K7")
+    check(idle.allSatisfy { $0 == .pass } && e.preedit == "一丨" && list(texts(e)) == ghFirst && list(texts(e, page: 1)) == ghSecond,
+          "简化码 F J R U B、小键盘 6 至 0 不是笔画键：G H 之后再按，预编辑区仍是“\(e.preedit)”，候选不变")
+    e = engine(.simplified, layout: .digits)
+    let sixIdle = type(e, "6")
+    _ = type(e, "1 2 7 0")
+    check(sixIdle == .pass && e.preedit == "一丨", "简化码、主键盘数字行：没有在打码时 6 就是数字，1 2 之后按 7、0 不收")
     e = engine(.simplified)
     _ = type(e, "h n g h")
     check(list(texts(e)) == "中 𠮝 𭁟 同 路" && Array(exacts(e).prefix(4)) == [true, true, true, false], "简化码 H N G H：\(list(texts(e)))")
@@ -306,11 +313,6 @@ func selftest(_ casesPath: String?) -> Int32 {
     e = engine(.holographic)
     o = type(e, "K6 K7 K⏎")
     check(o.commit == "十", "小键盘 6 7 回车：上屏“\(o.commit)”")
-    e = engine(.simplified, holo: true)
-    _ = type(e, "g h")
-    let firstItem = e.pageItems.first
-    check(firstItem?.text == "十" && firstItem?.hint == Array("67".utf8) && firstItem?.colorCross == true,
-          "简化码显示全息码：“十”旁边写 \(StrokeEngine.spell(firstItem?.hint ?? []))")
     e = engine(.holographic)
     _ = type(e, "h b f j")
     let hints = e.pageItems.map { StrokeEngine.spell($0.hint) }
@@ -328,10 +330,10 @@ func selftest(_ casesPath: String?) -> Int32 {
     e = engine(.holographic)
     _ = type(e, "y y")
     check(hintOf(e, "海") == "一丿一…丶", "全息码 Y Y：“海”旁边写“\(hintOf(e, "海"))”")
-    e = engine(.simplified, holo: true)
+    e = engine(.simplified)
     _ = type(e, "g h")
-    check(hintOf(e, "十") == "一+丨+" && hintOf(e, "丁") == "一丨" && hintOf(e, "地") == "一+丨+一乙+丨+乙+",
-          "简化码显示全息码 G H：“十”\(hintOf(e, "十"))、“丁”\(hintOf(e, "丁"))、“地”\(hintOf(e, "地"))")
+    check(hintOf(e, "十") == "" && hintOf(e, "地") == "一乙丨乙" && hintOf(e, "画") == "乙一丨…丨",
+          "简化码 G H：“十”正好打完，不写；“地”旁边写“\(hintOf(e, "地"))”，“画”旁边写“\(hintOf(e, "画"))”，都只有五画")
 
     // 每页 9 个（默认）的例子（规格第八节第 2 条）
     func nine(_ system: StrokeSystem, _ keys: String) -> StrokeEngine {

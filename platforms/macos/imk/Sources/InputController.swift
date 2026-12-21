@@ -34,7 +34,6 @@ final class HBInputController: IMKInputController {
         engine.config = settings.engineConfig
         UserFrequency.shared.activate()
         _ = StrokeTables.table(settings.system)
-        if settings.system == .simplified && settings.showHolographic { _ = StrokeTables.table(.holographic) }
     }
 
     override func deactivateServer(_ sender: Any!) {

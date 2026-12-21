@@ -75,12 +75,13 @@ ABOUT=" Type a character by its strokes in writing order. The table covers all
  102,379 Han characters, radicals and strokes of Unicode 18.0, single
  characters only. Keys: g h t y n for the five stroke classes"
 ABOUT5="$ABOUT.
- 海峰笔画简化码：照笔顺一笔一笔地打，只分横竖撇点折五类。收 Unicode 18.0
+ 海峰笔画：照笔顺一笔一笔地打，只分横竖撇点折五类。收 Unicode 18.0
  全部汉字、部首和笔画，共 102,379 个字符，只有单字。"
 ABOUT10="$ABOUT; f j r u b
  for the same strokes when they cross another stroke.
- 海峰笔画全息码：照笔顺一笔一笔地打，横竖撇点折之外，另记每一笔是否与别的
- 笔画相交。收 Unicode 18.0 全部汉字、部首和笔画，共 102,379 个字符，只有单字。"
+ 海峰十画，海峰笔画的全息码版：照笔顺一笔一笔地打，横竖撇点折之外，另记每一笔
+ 是否与别的笔画相交。收 Unicode 18.0 全部汉字、部首和笔画，共 102,379 个字符，
+ 只有单字。"
 
 # ---- deb
 deb() {  # $1 包名 $2 依赖 $3 简介 $4 说明
@@ -103,10 +104,10 @@ EOF
   dpkg-deb --root-owner-group --build "$work" "$OUT/$1.deb" >/dev/null
 }
 IBUS_DEP="ibus-table (>= 1.16)"
-deb ibus-table-stroke-haifeng "$IBUS_DEP" "Haifeng Stroke input method, simplified codes, for IBus" "$ABOUT5"
-deb fcitx5-table-stroke-haifeng "fcitx5-table" "Haifeng Stroke input method, simplified codes, for Fcitx 5" "$ABOUT5"
-deb ibus-table-stroke-haifeng10 "$IBUS_DEP" "Haifeng Stroke input method, holographic codes, for IBus" "$ABOUT10"
-deb fcitx5-table-stroke-haifeng10 "fcitx5-table" "Haifeng Stroke input method, holographic codes, for Fcitx 5" "$ABOUT10"
+deb ibus-table-stroke-haifeng "$IBUS_DEP" "Haifeng Stroke input method (five stroke classes) for IBus" "$ABOUT5"
+deb fcitx5-table-stroke-haifeng "fcitx5-table" "Haifeng Stroke input method (five stroke classes) for Fcitx 5" "$ABOUT5"
+deb ibus-table-stroke-haifeng10 "$IBUS_DEP" "Haifeng Stroke 10 input method (crossing strokes marked) for IBus" "$ABOUT10"
+deb fcitx5-table-stroke-haifeng10 "fcitx5-table" "Haifeng Stroke 10 input method (crossing strokes marked) for Fcitx 5" "$ABOUT10"
 
 # ---- rpm
 rpm_pkg() {  # $1 包名 $2 依赖 $3 简介 $4 说明
@@ -135,10 +136,10 @@ EOF
   cp "$top"/RPMS/noarch/*.rpm "$OUT/$1.rpm"
 }
 if command -v rpmbuild >/dev/null; then
-  rpm_pkg ibus-table-stroke-haifeng "ibus-table >= 1.16" "Haifeng Stroke input method, simplified codes, for IBus" "$ABOUT5"
-  rpm_pkg fcitx5-table-stroke-haifeng "fcitx5-chinese-addons" "Haifeng Stroke input method, simplified codes, for Fcitx 5" "$ABOUT5"
-  rpm_pkg ibus-table-stroke-haifeng10 "ibus-table >= 1.16" "Haifeng Stroke input method, holographic codes, for IBus" "$ABOUT10"
-  rpm_pkg fcitx5-table-stroke-haifeng10 "fcitx5-chinese-addons" "Haifeng Stroke input method, holographic codes, for Fcitx 5" "$ABOUT10"
+  rpm_pkg ibus-table-stroke-haifeng "ibus-table >= 1.16" "Haifeng Stroke input method (five stroke classes) for IBus" "$ABOUT5"
+  rpm_pkg fcitx5-table-stroke-haifeng "fcitx5-chinese-addons" "Haifeng Stroke input method (five stroke classes) for Fcitx 5" "$ABOUT5"
+  rpm_pkg ibus-table-stroke-haifeng10 "ibus-table >= 1.16" "Haifeng Stroke 10 input method (crossing strokes marked) for IBus" "$ABOUT10"
+  rpm_pkg fcitx5-table-stroke-haifeng10 "fcitx5-chinese-addons" "Haifeng Stroke 10 input method (crossing strokes marked) for Fcitx 5" "$ABOUT10"
 else
   echo "未找到 rpmbuild，跳过 rpm 包" >&2
 fi

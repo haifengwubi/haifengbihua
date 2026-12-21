@@ -154,11 +154,11 @@ int main(int argc, char **argv)
     }
 
     // 按键：规格第八节的例子（默认键位、每页 5 个，调频关闭，除非另说）
-    auto engine = [&](StrokeSystem system, KeyLayout layout = KeyLayout::Letters, bool frequency = false, bool holo = false, int pageSize = 5) {
+    auto engine = [&](StrokeSystem system, KeyLayout layout = KeyLayout::Letters, bool frequency = false, int pageSize = 5) {
         tables.ApplyUse({});
         StrokeEngine e(tables, [&](char32_t s) { tables.BumpUse(s); });
         e.config.system = system; e.config.layout = layout; e.config.pageSize = pageSize; e.config.vertical = false;
-        e.config.adjustFrequency = frequency; e.config.showHolographic = holo; e.config.beep = false;
+        e.config.adjustFrequency = frequency; e.config.beep = false;
         e.config.halfWidthPunctuation = false; e.config.switchCommitsCode = true;
         return e;
     };
@@ -250,10 +250,23 @@ int main(int argc, char **argv)
         ghFirst = Join(texts(e)); ghSecond = Join(texts(e, 1));
         Check(ghFirst == "十 丁 丅 𬂛 𬺰" && exacts(e) == VB{true, true, true, true, true} && ghSecond == "𠃎 ⼗ 〸 地 要", "简化码 G H：第一页 " + ghFirst + "，第二页 " + ghSecond);
     }
+    // 用简化码时 F J R U B、6 至 0 不是笔画键：没有在打码时交给程序，打码中不收
     {
         auto e = engine(StrokeSystem::Simplified);
-        type(e, "f j");
-        Check(Join(texts(e)) == ghFirst && Join(texts(e, 1)) == ghSecond, "简化码 F J 与 G H 相同");
+        bool passes = true;
+        for (const char *k : {"f", "j", "r", "u", "b", "K6", "K7", "K8", "K9", "K0"}) {
+            EngineOutcome o = type(e, k);
+            passes = passes && !o.handled && o.commit.empty() && !e.Composing();
+        }
+        type(e, "g h f j r u b K7");
+        Check(passes && U8(e.Preedit()) == "一丨" && Join(texts(e)) == ghFirst && Join(texts(e, 1)) == ghSecond,
+              "简化码 F J R U B、小键盘 6 至 0 不是笔画键：G H 之后再按，预编辑区仍是“" + U8(e.Preedit()) + "”，候选不变");
+    }
+    {
+        auto e = engine(StrokeSystem::Simplified, KeyLayout::Digits);
+        EngineOutcome six = type(e, "6");
+        type(e, "1 2 7 0");
+        Check(!six.handled && U8(e.Preedit()) == "一丨", "简化码、主键盘数字行：没有在打码时 6 就是数字，1 2 之后按 7、0 不收");
     }
     {
         auto e = engine(StrokeSystem::Simplified);
@@ -355,17 +368,15 @@ int main(int argc, char **argv)
         Check(hintOf(e, "海") == "一丿一…丶", "全息码 Y Y：“海”旁边写“" + hintOf(e, "海") + "”");
     }
     {
-        auto e = engine(StrokeSystem::Simplified, KeyLayout::Letters, false, true);
+        auto e = engine(StrokeSystem::Simplified);
         type(e, "g h");
-        Check(hintOf(e, "十") == "一+丨+" && hintOf(e, "丁") == "一丨" && hintOf(e, "地") == "一+丨+一乙+丨+乙+",
-              "简化码显示全息码 G H：“十”" + hintOf(e, "十") + "、“丁”" + hintOf(e, "丁") + "、“地”" + hintOf(e, "地"));
-        auto items = e.PageItems();
-        Check(!items.empty() && items[0].colorCross, "简化码显示全息码：交叉的码元换色");
+        Check(hintOf(e, "十") == "" && hintOf(e, "地") == "一乙丨乙" && hintOf(e, "画") == "乙一丨…丨",
+              "简化码 G H：“十”正好打完，不写；“地”旁边写“" + hintOf(e, "地") + "”，“画”旁边写“" + hintOf(e, "画") + "”，都只有五画");
     }
 
     // 每页 9 个（默认）的例子（规格第八节第 2 条）
     auto nine = [&](StrokeSystem system, const std::string &keys) {
-        auto e = engine(system, KeyLayout::Letters, false, false, 9);
+        auto e = engine(system, KeyLayout::Letters, false, 9);
         type(e, keys);
         return e;
     };

@@ -35,7 +35,6 @@ final class Settings {
         static let system = "codeSystem"
         static let layout = "keyLayout"
         static let adjustFrequency = "adjustFrequency"
-        static let showHolographic = "showHolographic"
         static let noCandidateBeep = "noCandidateBeep"
         static let orientation = "candidateOrientation"
         static let fontSize = "candidateFontSize"
@@ -54,7 +53,6 @@ final class Settings {
             Key.system: StrokeSystem.simplified.rawValue,
             Key.layout: KeyLayout.letters.rawValue,
             Key.adjustFrequency: true,
-            Key.showHolographic: true,
             Key.noCandidateBeep: false,
             Key.orientation: CandidateOrientation.vertical.rawValue,
             Key.fontSize: 16,
@@ -81,12 +79,6 @@ final class Settings {
     var adjustFrequency: Bool {
         get { defaults.bool(forKey: Key.adjustFrequency) }
         set { defaults.set(newValue, forKey: Key.adjustFrequency) }
-    }
-
-    /// 用简化码时，在候选旁边写出这个字的全息码。
-    var showHolographic: Bool {
-        get { defaults.bool(forKey: Key.showHolographic) }
-        set { defaults.set(newValue, forKey: Key.showHolographic) }
     }
 
     var noCandidateBeep: Bool {
@@ -139,7 +131,7 @@ final class Settings {
     /// 打字时用到的那几项。
     var engineConfig: EngineConfig {
         EngineConfig(system: system, layout: layout, pageSize: pageSize, vertical: orientation == .vertical,
-                     adjustFrequency: adjustFrequency, showHolographic: showHolographic, beep: noCandidateBeep,
+                     adjustFrequency: adjustFrequency, beep: noCandidateBeep,
                      halfWidthPunctuation: halfWidthPunctuation, switchCommitsCode: switchCommitsCode)
     }
 }

@@ -3,10 +3,10 @@
   <id>org.freedesktop.ibus.engine.table.stroke_haifeng10</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>BSD-3-Clause</project_license>
-  <name>Haifeng Stroke (holographic codes)</name>
-  <name xml:lang="zh_CN">海峰笔画（全息码）</name>
-  <summary>Chinese stroke-order input method covering all Unicode Han characters</summary>
-  <summary xml:lang="zh_CN">按笔顺输入的汉字输入法，收 Unicode 全部汉字</summary>
+  <name>Haifeng Stroke 10</name>
+  <name xml:lang="zh_CN">海峰十画</name>
+  <summary>Chinese stroke-order input method that also marks crossing strokes</summary>
+  <summary xml:lang="zh_CN">按笔顺输入的汉字输入法，区分相交的笔画</summary>
   <description>
     <p>
       Type a character by its strokes in writing order, using the five basic stroke classes, each also marked when it crosses another stroke.
@@ -14,7 +14,7 @@
       Unicode 18.0, single characters only.
     </p>
     <p xml:lang="zh_CN">
-      照笔顺一笔一笔地打，横、竖、撇、点、折之外，另记每一笔是否与别的笔画相交。收 Unicode 18.0 全部汉字、部首和笔画，共 102,379 个字符，只有单字。
+      海峰笔画的全息码版：照笔顺一笔一笔地打，横、竖、撇、点、折之外，另记每一笔是否与别的笔画相交。收 Unicode 18.0 全部汉字、部首和笔画，共 102,379 个字符，只有单字。
     </p>
   </description>
   <keywords>

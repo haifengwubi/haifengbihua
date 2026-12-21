@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """由《全汉字笔画码表》全表生成 Linux 上码表引擎用的码表：ibus-table 和 Fcitx 5 各两张。
 
-    stroke-haifeng5    简化码表：简化码，加简化六码
-    stroke-haifeng10   全息码表：全息码，加全息六码
+    stroke-haifeng5    海峰笔画：五画，用简化码，加简化六码
+    stroke-haifeng10   海峰十画：海峰笔画的全息码版，用全息码，加全息六码
 
 两张表都只有单字，没有词。每个字的正码和容错码都收。
 六码是“前五笔加末笔”：超过六笔的字除全码外另有一行六码，六笔以内的字全码就是六码。
@@ -56,11 +56,11 @@ HOMEPAGE = 'https://github.com/haifengwubi/haifengbihua'
 # 输入法的标识，一经发布永不改动：改了，用户升级后会多出一个输入法，调过的词序和设置也会丢。
 TABLES = {
     '5': {'name': 'stroke-haifeng5', 'uuid': '3c033a55-97bd-4267-ad0c-8754d91d28ed', 'keys': 'ghtyn',
-          'code': '简化码', 'ename': 'StrokeHaifeng5', 'label': 'Haifeng Stroke (simplified codes)',
-          'cname': '海峰笔画（简化码）', 'tname': '海峰筆畫（簡化碼）', 'symbol': '笔'},
+          'code': '简化码', 'ename': 'StrokeHaifeng5', 'label': 'Haifeng Stroke',
+          'cname': '海峰笔画', 'tname': '海峰筆畫', 'symbol': '笔'},
     '10': {'name': 'stroke-haifeng10', 'uuid': '6c57c214-bc92-4151-a880-3017ff02948f', 'keys': KEYS,
-           'code': '全息码', 'ename': 'StrokeHaifeng10', 'label': 'Haifeng Stroke (holographic codes)',
-           'cname': '海峰笔画（全息码）', 'tname': '海峰筆畫（全息碼）', 'symbol': '画'},
+           'code': '全息码', 'ename': 'StrokeHaifeng10', 'label': 'Haifeng Stroke 10',
+           'cname': '海峰十画', 'tname': '海峰十畫', 'symbol': '十'},
 }
 
 # ibus-table 的权重：其它行从 PRIMARY 往下排，超过六笔的字的全码行从 SECONDARY 往下排

@@ -27,7 +27,6 @@ namespace
         { HFBH_S_SYSTEM,       HFBH_FIELD(system),               HFBH_SYSTEM_SIMPLIFIED, 0, 1 },
         { HFBH_S_LAYOUT,       HFBH_FIELD(layout),               HFBH_LAYOUT_LETTERS, 0, 1 },
         { HFBH_S_ADJUSTFREQ,   HFBH_FIELD(adjustFrequency),      1,  0, 1 },
-        { HFBH_S_SHOWHOLO,     HFBH_FIELD(showHolographic),      1,  0, 1 },
         { HFBH_S_BEEP,         HFBH_FIELD(noCandidateBeep),      0,  0, 1 },
         { HFBH_S_VERTICAL,     HFBH_FIELD(vertical),             1,  0, 1 },
         { HFBH_S_FONTSIZE,     HFBH_FIELD(fontSize),             16, 12, 28 },

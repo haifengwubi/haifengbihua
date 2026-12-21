@@ -19,7 +19,7 @@ Linux 上的 ibus-table、Fcitx 5 各有自己的排法，不归这里管，见 
 码表的行和名次由 tools/export_linux.py 的 ranked() 给出，与 Linux 码表同出一源。
 
 用法：
-    python3 tools/lookup_ref.py query 10 2067        查一串码（数字或字母都行），列出前 10 个候选
+    python3 tools/lookup_ref.py query 10 2067        查一串码（数字或字母都行），列出前 10 个候选；5 是简化码，10 是全息码
     python3 tools/lookup_ref.py app   build/app      生成程序用码表 stroke-haifeng5.tsv、stroke-haifeng10.tsv
     python3 tools/lookup_ref.py cases tests/lookup_cases.tsv    生成检验用例
 
@@ -78,11 +78,13 @@ def load(radicals=True):
 
 
 def to_digits(text, system):
-    """把输入换成码元数字：数字原样，字母按默认键位换算。简化码表里交叉的码元并到不交叉的。"""
+    """把输入换成码元数字：数字原样，字母按默认键位换算。简化码只有 1 至 5。"""
     code = text.lower().translate(FROM_KEYS)
     if not code or not set(code) <= set('1234567890'):
         raise X.ExportError('输入只能是数字 1 至 0，或字母 %s' % X.KEYS)
-    return code.translate(X.TO_FIVE) if system == '5' else code
+    if system == '5' and set(code) & set('67890'):
+        raise X.ExportError('简化码只有 1 至 5（g h t y n）')
+    return code
 
 
 def show(code):

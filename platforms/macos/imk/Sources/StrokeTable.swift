@@ -43,7 +43,6 @@ final class StrokeTable {
     private(set) var scalars: [UInt32] = []
     private var late: [Bool] = []
     private var indexOf: [UInt32: Int32] = [:]
-    private var mainRow: [Int32] = []
     // 调频：各字用过的次数
     private var useCount: [Int32] = []
     private var usedChars: [Int32] = []
@@ -151,10 +150,6 @@ final class StrokeTable {
         rowKind = order.map { kinds[$0] }
 
         let count = scalars.count
-        mainRow = [Int32](repeating: -1, count: count)
-        for r in 0..<rowStart.count where rowKind[r] == 0 && mainRow[Int(rowChar[r])] < 0 {
-            mainRow[Int(rowChar[r])] = Int32(r)
-        }
         useCount = [Int32](repeating: 0, count: count)
         bestGen = [Int32](repeating: 0, count: count)
         bestExact = [Bool](repeating: false, count: count)
@@ -180,12 +175,6 @@ final class StrokeTable {
     }
 
     func charIndex(_ scalar: UInt32) -> Int32? { indexOf[scalar] }
-
-    /// 这个字的全码（种类为 0 的那一行）。
-    func mainCode(of scalar: UInt32) -> ArraySlice<UInt8>? {
-        guard let c = indexOf[scalar], mainRow[Int(c)] >= 0 else { return nil }
-        return code(ofRow: mainRow[Int(c)])
-    }
 
     /// 第一个码不小于 prefix 的行。
     private func lowerBound(_ prefix: [UInt8]) -> Int {

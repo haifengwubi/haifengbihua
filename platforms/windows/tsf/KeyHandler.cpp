@@ -109,7 +109,7 @@ HRESULT CSampleIME::_HandleCancel(TfEditCookie ec, _In_ ITfContext *pContext)
 
 namespace
 {
-    // 本页的候选换成候选窗的条目：提示写成笔形，交叉的加“+”；要换色的段记下起点和长度。
+    // 本页的候选换成候选窗的条目：提示写成笔形，交叉的加“+”。
     void BuildViewItems(const std::vector<hfbh::PanelItem> &items, _Out_ std::vector<CandidateViewItem> *out)
     {
         out->clear();
@@ -117,23 +117,7 @@ namespace
         {
             CandidateViewItem v;
             v.text = Hfbh::ToWide(item.text);
-            for (char unit : item.hint)
-            {
-                std::wstring shape = Hfbh::ToWide(hfbh::StrokeEngine::Shape(unit));
-                if (item.colorCross && hfbh::StrokeEngine::IsCrossing(unit))
-                {
-                    v.cross.push_back({ static_cast<UINT32>(v.hint.size()), static_cast<UINT32>(shape.size()) });
-                }
-                v.hint += shape;
-            }
-            if (item.more || item.hasLast)
-            {
-                v.hint += L"\x2026";   // …
-            }
-            if (item.hasLast)
-            {
-                v.hint += Hfbh::ToWide(hfbh::StrokeEngine::Shape(item.last));
-            }
+            v.hint = Hfbh::ToWide(item.HintText());
             out->push_back(std::move(v));
         }
     }

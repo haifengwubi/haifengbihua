@@ -3,8 +3,8 @@
   <id>org.freedesktop.ibus.engine.table.stroke_haifeng5</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>BSD-3-Clause</project_license>
-  <name>Haifeng Stroke (simplified codes)</name>
-  <name xml:lang="zh_CN">海峰笔画（简化码）</name>
+  <name>Haifeng Stroke</name>
+  <name xml:lang="zh_CN">海峰笔画</name>
   <summary>Chinese stroke-order input method covering all Unicode Han characters</summary>
   <summary xml:lang="zh_CN">按笔顺输入的汉字输入法，收 Unicode 全部汉字</summary>
   <description>

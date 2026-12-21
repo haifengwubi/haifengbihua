@@ -10,8 +10,8 @@
 //   退格               删掉最后一笔；删光了就不再打码
 //   Esc、回车          清掉已经打的码
 // 另一套键位是主键盘数字行：1–5、6–0 打笔画，Shift 加数字选字，其余同上。
-// 用简化码时，相交的五个键照样收，并到不相交的五类里（按 F 等于按 G）。
-// 打码中按了不是笔画键的字母、大写字母：不收，什么也不发生。没有在打码时，原样交给程序。
+// 用简化码（五画）时只有横竖撇点折五个键打笔画，F J R U B（数字行、小键盘上是 6 至 0）不是笔画键。
+// 打码中按了不是笔画键的字母、数字，或者大写字母：不收，什么也不发生。没有在打码时，原样交给程序。
 // 已经打的码在码表里一个字也对不上，就不收这一笔（可以出提示音）。
 // 标点：中文标点，数字后的句号、逗号、冒号保持英文；打码中按标点，先上屏高亮的候选，再出标点。
 
@@ -23,22 +23,20 @@ struct EngineConfig {
     var pageSize = 5
     var vertical = false
     var adjustFrequency = true
-    var showHolographic = true
     var beep = false
     var halfWidthPunctuation = false
     var switchCommitsCode = true
 }
 
-/// 候选窗上的一个候选：字；提示（码元，1 至 0 的字节），提示截短了没有，相交的码元换不换色。
+/// 候选窗上的一个候选：字；提示（码元，1 至 0 的字节），提示截短了没有。
 /// 取用的是六码时，last 是末笔：提示写成“还没打的前几笔…末笔”，省略号表示中间跳过了几笔。
 struct PanelItem {
     let text: String
     let hint: [UInt8]
     let more: Bool
-    let colorCross: Bool
     var last: UInt8? = nil
 
-    /// 提示写成笔形，交叉的加“+”（自检、日志用；候选窗另按颜色画）。
+    /// 提示写成笔形，相交的加“+”。
     var hintText: String {
         StrokeEngine.spell(hint) + (last.map { "…" + StrokeEngine.shape($0) } ?? (more ? "…" : ""))
     }
@@ -127,14 +125,8 @@ final class StrokeEngine {
         return cands[start..<end].map { c in
             let text = table.text(c.char)
             var hint: [UInt8] = []
-            var color = false
             var last: UInt8? = nil
-            if system == .simplified && config.showHolographic {
-                if let scalar = text.unicodeScalars.first, let main = tables(.holographic).mainCode(of: scalar.value) {
-                    hint = Array(main)
-                    color = true
-                }
-            } else if !c.exact {
+            if !c.exact {
                 let rowCode = table.code(ofRow: c.row)
                 let kind = table.kind(ofRow: c.row)
                 if (kind == 1 || kind == 3) && rowCode.count == 6 {
@@ -147,7 +139,7 @@ final class StrokeEngine {
             }
             let more = last == nil && hint.count > 8
             if more { hint = Array(hint.prefix(8)) }
-            return PanelItem(text: text, hint: hint, more: more, colorCross: color, last: last)
+            return PanelItem(text: text, hint: hint, more: more, last: last)
         }
     }
 
@@ -165,12 +157,12 @@ final class StrokeEngine {
         let vertical = config.vertical
         switch key {
         case .letter(let ch):
-            if config.layout == .letters, let unit = Self.letterUnits[ch] { return stroke(unit, raw: String(ch)) }
+            if config.layout == .letters, let unit = Self.letterUnits[ch], isStroke(unit) { return stroke(unit, raw: String(ch)) }
             return composing ? .consumed : .pass
         case .upper:
             return composing ? .consumed : .pass
         case .digit(let d):
-            if config.layout == .digits { return stroke(Self.unit(d), raw: String(d)) }
+            if config.layout == .digits { return strokeDigit(d) }
             if composing { return select(d == 0 ? 10 : d) }
             afterDigit = true
             return .pass
@@ -178,7 +170,7 @@ final class StrokeEngine {
             if config.layout == .digits && composing { return select(d == 0 ? 10 : d) }
             return symbol(produced, afterDigit: wasAfterDigit)
         case .keypadDigit(let d):
-            return stroke(Self.unit(d), raw: String(d))
+            return strokeDigit(d)
         case .keypadPlus:
             return composing ? move(1) : .pass
         case .keypadMinus:
@@ -235,19 +227,22 @@ final class StrokeEngine {
 
     private static func unit(_ digit: Int) -> UInt8 { UInt8(48 + (digit % 10)) }
 
-    /// 简化码：相交的码元并到不相交的（6→1，7→2，8→3，9→4，0→5）。
-    private static func merge(_ unit: UInt8) -> UInt8 {
-        switch unit {
-        case 54...57: return unit - 5
-        case 48: return 53
-        default: return unit
-        }
+    /// 这个码元现在是不是笔画键：用简化码时没有相交的五个。设置里换了码，从下一个字起生效。
+    private func isStroke(_ unit: UInt8) -> Bool {
+        (composing ? system : config.system) == .holographic || !Self.isCrossing(unit)
+    }
+
+    /// 打笔画的数字（主键盘数字行、小键盘）。用简化码时 6 至 0 不是笔画键：打码中不收，没有在打码时就是数字。
+    private func strokeDigit(_ d: Int) -> EngineOutcome {
+        if isStroke(Self.unit(d)) { return stroke(Self.unit(d), raw: String(d)) }
+        if composing { return .consumed }
+        afterDigit = true
+        return .pass
     }
 
     private func stroke(_ unit: UInt8, raw: String) -> EngineOutcome {
         if code.isEmpty { system = config.system }   // 设置里换了码，从下一个字起生效
-        let u = system == .simplified ? Self.merge(unit) : unit
-        let next = code + [u]
+        let next = code + [unit]
         guard tables(system).hasPrefix(next) else {
             if config.beep { beepSound() }
             return .consumed

@@ -84,7 +84,7 @@ CCandidateRenderer::CCandidateRenderer()
       _textFormat(nullptr), _smallFormat(nullptr), _fontSize(0), _vertical(FALSE), _dpi(96),
       _previousRect(), _nextRect(), _hasArrows(FALSE), _width(0), _height(0),
       _textBaseline(0), _padX(0), _gapIndex(0), _gapHint(0),
-      _dark(FALSE), _highContrast(FALSE), _drawBorder(TRUE), _colorCross(TRUE), _borderColorRef(0)
+      _dark(FALSE), _highContrast(FALSE), _drawBorder(TRUE), _borderColorRef(0)
 {
     _fontName[0] = L'\0';
     D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &_d2d);
@@ -134,9 +134,6 @@ void CCandidateRenderer::ChooseColors(const HfbhSettings &settings)
         _accent = FromColorRef(GetSysColor(COLOR_HIGHLIGHT));
         _accentText = FromColorRef(GetSysColor(COLOR_HIGHLIGHTTEXT));
         _arrow = _text;
-        _cross = _hintColor;           // 高对比度下不另换色
-        _crossSelected = _accentText;
-        _colorCross = FALSE;
     }
     else
     {
@@ -163,10 +160,6 @@ void CCandidateRenderer::ChooseColors(const HfbhSettings &settings)
         }
         _accent = AccentColor(_dark);
         _accentText = Luminance(_accent) > 0.55f ? Rgb(0x000000) : Rgb(0xFFFFFF);
-        // 交叉的笔画用橙色，高亮的候选上用黄色（强调色很浅、字是黑的时候用深橙），与 macOS 版一致
-        _cross = _dark ? Rgb(0xFFA94D) : Rgb(0xD46B08);
-        _crossSelected = Luminance(_accent) > 0.55f ? Rgb(0x8A4B00) : Rgb(0xFFE066);
-        _colorCross = TRUE;
     }
     _borderColorRef = ToColorRef(_border);
 }
@@ -276,7 +269,6 @@ SIZE CCandidateRenderer::Layout(const CandidateView &view)
         if (!item.hint.empty())
         {
             box.hint = MakeLayout(item.hint.c_str(), static_cast<UINT32>(item.hint.size()), _smallFormat, &m.hintW, &box.hintBaseline);
-            box.cross = item.cross;
         }
         if (box.text)
         {
@@ -419,20 +411,8 @@ void CCandidateRenderer::Paint(HDC dc, const RECT &client, const CandidateView &
             x += box.textWidth + _gapHint;
             if (box.hint)
             {
-                // 交叉的笔画换色：给这几段设上单独的画刷（每次绘制都重设，画刷属于当前的绘制目标）
-                ID2D1SolidColorBrush *crossBrush = nullptr;
-                if (_colorCross && !box.cross.empty())
-                {
-                    _target->CreateSolidColorBrush(selected ? _crossSelected : _cross, &crossBrush);
-                }
-                for (const auto &range : box.cross)
-                {
-                    DWRITE_TEXT_RANGE r = { range.first, range.second };
-                    box.hint->SetDrawingEffect(crossBrush, r);
-                }
                 brush->SetColor(selected ? WithAlpha(_accentText, 0.72f) : _hintColor);
                 _target->DrawTextLayout(D2D1::Point2F(x, baselineY - box.hintBaseline), box.hint, brush);
-                SafeRelease(crossBrush);
             }
         }
 

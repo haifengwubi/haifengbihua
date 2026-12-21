@@ -15,7 +15,6 @@ final class SettingsWindowController: NSWindowController {
     // 笔画
     private let system = NSPopUpButton(frame: .zero, pullsDown: false)
     private let layout = NSPopUpButton(frame: .zero, pullsDown: false)
-    private let showHolographic = NSButton(checkboxWithTitle: "用简化码时显示全息码", target: nil, action: nil)
     private let noCandidateBeep = NSButton(checkboxWithTitle: "没有候选时提示音", target: nil, action: nil)
     private let adjustFrequency = NSButton(checkboxWithTitle: "调频：用过的字往前排", target: nil, action: nil)
     private let clearFrequency = NSButton(title: "清空调频记录", target: nil, action: nil)
@@ -103,12 +102,12 @@ final class SettingsWindowController: NSWindowController {
         fontSize.addItems(withTitles: Settings.fontSizes.map(String.init))
         pageSize.addItems(withTitles: Settings.pageSizes.map(String.init))
         theme.addItems(withTitles: ["跟随系统", "浅色", "深色"])
-        system.addItems(withTitles: ["简化码（横竖撇点折五类）", "全息码（另分相交的五类）"])
+        system.addItems(withTitles: ["五画（简化码）", "十画（全息码，另分相交的五类）"])
         layout.addItems(withTitles: ["字母", "主键盘数字行"])
         switchKey.addItems(withTitles: ["单按 Shift", "单按 Control", "不用"])
         switchCode.addItems(withTitles: ["作为英文字母上屏", "清除"])
 
-        let controls: [NSControl] = [orientation, fontFamily, fontSize, pageSize, theme, system, layout, showHolographic,
+        let controls: [NSControl] = [orientation, fontFamily, fontSize, pageSize, theme, system, layout,
                                      noCandidateBeep, adjustFrequency, switchKey, switchCode, halfWidthPunctuation]
         for control in controls {
             control.target = self
@@ -135,11 +134,9 @@ final class SettingsWindowController: NSWindowController {
                 [label("码："), system],
                 [label("键位："), layout],
             ]),
-            indented(note("字母：G H T Y N 打横、竖、撇、点、折，F J R U B 打相交的横、竖、撇、点、折，数字键选字。"
-                          + "主键盘数字行：1 至 5 打横竖撇点折，6 至 0 打相交的，Shift 加数字选字。"
-                          + "小键盘的数字也打笔画。用简化码时，相交的键并到不相交的五类。")),
-            showHolographic,
-            indented(note("在候选旁边写出这个字的全息码，相交的笔画换一种颜色。")),
+            indented(note("字母：G H T Y N 打横、竖、撇、点、折，数字键选字。"
+                          + "主键盘数字行：1 至 5 打横、竖、撇、点、折，Shift 加数字选字。小键盘的数字也打笔画。"
+                          + "十画另用 F J R U B（6 至 0）打相交的横、竖、撇、点、折。")),
             noCandidateBeep,
             adjustFrequency,
             indented(clearFrequency),
@@ -184,7 +181,6 @@ final class SettingsWindowController: NSWindowController {
         theme.selectItem(at: [CandidateTheme.system, .light, .dark].firstIndex(of: s.theme) ?? 0)
         system.selectItem(at: s.system == .holographic ? 1 : 0)
         layout.selectItem(at: s.layout == .digits ? 1 : 0)
-        showHolographic.state = s.showHolographic ? .on : .off
         noCandidateBeep.state = s.noCandidateBeep ? .on : .off
         adjustFrequency.state = s.adjustFrequency ? .on : .off
         switchKey.selectItem(at: [SwitchKey.shift, .control, .none].firstIndex(of: s.switchKey) ?? 0)
@@ -207,7 +203,6 @@ final class SettingsWindowController: NSWindowController {
             s.system = system.indexOfSelectedItem == 1 ? .holographic : .simplified
             _ = StrokeTables.table(s.system)
         case layout: s.layout = layout.indexOfSelectedItem == 1 ? .digits : .letters
-        case showHolographic: s.showHolographic = showHolographic.state == .on
         case noCandidateBeep: s.noCandidateBeep = noCandidateBeep.state == .on
         case adjustFrequency: s.adjustFrequency = adjustFrequency.state == .on
         case switchKey: s.switchKey = [SwitchKey.shift, .control, .none][max(0, switchKey.indexOfSelectedItem)]
@@ -215,7 +210,6 @@ final class SettingsWindowController: NSWindowController {
         case halfWidthPunctuation: s.halfWidthPunctuation = halfWidthPunctuation.state == .on
         default: break
         }
-        if s.system == .simplified && s.showHolographic { _ = StrokeTables.table(.holographic) }
     }
 
     @objc private func clearFrequencyRecords(_ sender: Any?) {

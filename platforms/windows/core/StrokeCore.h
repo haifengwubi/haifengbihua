@@ -44,8 +44,6 @@ public:
     char32_t Scalar(int32_t ch) const { return _scalars[ch]; }
     bool IsLate(int32_t ch) const { return _late[ch] != 0; }
     int32_t CharIndex(char32_t scalar) const;
-    // 这个字的全码（种类为 0 的那一行）；没有时返回 false。
-    bool MainCode(char32_t scalar, std::string *code) const;
     // 有没有哪一行的码以 prefix 开头。
     bool HasPrefix(const std::string &prefix) const;
 
@@ -70,7 +68,6 @@ private:
     std::vector<char32_t> _scalars;          // 各字
     std::vector<uint8_t> _late;
     std::unordered_map<char32_t, int32_t> _indexOf;
-    std::vector<int32_t> _mainRow;
     std::vector<int32_t> _useCount;          // 调频：各字用过的次数
     std::vector<int32_t> _usedChars;
     std::vector<int32_t> _bestGen;           // 查码时的暂存
@@ -104,23 +101,21 @@ struct EngineConfig {
     int pageSize = 9;
     bool vertical = true;
     bool adjustFrequency = true;
-    bool showHolographic = true;
     bool beep = false;
     bool halfWidthPunctuation = false;
     bool switchCommitsCode = true;
 };
 
-// 候选窗上的一个候选：字；提示（码元，数字字符），提示截短了没有，交叉的码元换不换色。
+// 候选窗上的一个候选：字；提示（码元，数字字符），提示截短了没有。
 // 取用的是六码时 last 是末笔（hasLast 为真）：提示写成“还没打的前几笔…末笔”，省略号表示中间跳过了几笔。
 struct PanelItem {
     std::u32string text;
     std::string hint;
     bool more = false;
-    bool colorCross = false;
     bool hasLast = false;
     char last = 0;
 
-    // 提示写成笔形，交叉的加“+”（自检、日志用；候选窗另按颜色画）。
+    // 提示写成笔形，交叉的加“+”。
     std::u32string HintText() const;
 };
 
@@ -198,7 +193,10 @@ public:
 
 private:
     static char Unit(int digit) { return static_cast<char>('0' + (digit % 10)); }
-    static char Merge(char unit);
+    // 这个码元现在是不是笔画键：用简化码（五画）时没有交叉的五个。设置里换了码，从下一个字起生效。
+    bool IsStroke(char unit) const;
+    // 打笔画的数字（主键盘数字行、小键盘）。用简化码时 6 至 0 不是笔画键：打码中不收，没有在打码时就是数字。
+    EngineOutcome StrokeDigit(int digit);
     EngineOutcome Stroke(char unit, char32_t raw);
     void LookUp();
     EngineOutcome Move(int delta);

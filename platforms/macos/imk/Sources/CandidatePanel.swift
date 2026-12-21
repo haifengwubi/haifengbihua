@@ -49,20 +49,7 @@ final class CandidateView: NSView {
         ])
         if !item.hint.isEmpty || item.last != nil {
             let plain = selected ? NSColor.white.withAlphaComponent(0.75) : NSColor.secondaryLabelColor
-            let cross = selected ? NSColor.systemYellow : NSColor.systemOrange
-            text.append(NSAttributedString(string: " ", attributes: [.font: hintFont]))
-            for unit in item.hint {
-                let color = item.colorCross && StrokeEngine.isCrossing(unit) ? cross : plain
-                text.append(NSAttributedString(string: StrokeEngine.shape(unit), attributes: [
-                    .font: hintFont, .foregroundColor: color,
-                ]))
-            }
-            if item.more || item.last != nil {
-                text.append(NSAttributedString(string: "…", attributes: [.font: hintFont, .foregroundColor: plain]))
-            }
-            if let last = item.last {
-                text.append(NSAttributedString(string: StrokeEngine.shape(last), attributes: [.font: hintFont, .foregroundColor: plain]))
-            }
+            text.append(NSAttributedString(string: " " + item.hintText, attributes: [.font: hintFont, .foregroundColor: plain]))
         }
         return text
     }

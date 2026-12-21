@@ -68,23 +68,7 @@ static std::vector<CandidateViewItem> ViewItems(const std::vector<hfbh::PanelIte
     {
         CandidateViewItem v;
         v.text = Hfbh::ToWide(item.text);
-        for (char unit : item.hint)
-        {
-            std::wstring shape = Hfbh::ToWide(hfbh::StrokeEngine::Shape(unit));
-            if (item.colorCross && hfbh::StrokeEngine::IsCrossing(unit))
-            {
-                v.cross.push_back({ static_cast<UINT32>(v.hint.size()), static_cast<UINT32>(shape.size()) });
-            }
-            v.hint += shape;
-        }
-        if (item.more || item.hasLast)
-        {
-            v.hint += L"\x2026";
-        }
-        if (item.hasLast)
-        {
-            v.hint += Hfbh::ToWide(hfbh::StrokeEngine::Shape(item.last));
-        }
+        v.hint = Hfbh::ToWide(item.HintText());
         out.push_back(v);
     }
     return out;
@@ -143,28 +127,6 @@ static void RenderShot(const std::wstring &dir, const WCHAR *name, HfbhSettings 
     sprintf_s(what, "候选窗点选 %ls", name);
     Check(hitOK, what);
 
-    // 交叉的笔画换了色：图里要有橙色或黄色的像素（R 明显高于 B）
-    bool wantColor = false;
-    for (const CandidateViewItem &item : items)
-    {
-        wantColor = wantColor || !item.cross.empty();
-    }
-    if (wantColor && bits)
-    {
-        const BYTE *p = static_cast<const BYTE *>(bits);
-        int colored = 0;
-        for (LONG i = 0; i < size.cx * size.cy; i++)
-        {
-            BYTE b = p[i * 4], g = p[i * 4 + 1], r = p[i * 4 + 2];
-            if (r > 150 && r > b + 90 && g > 50)
-            {
-                colored++;
-            }
-        }
-        sprintf_s(what, "提示里交叉的笔画换色 %ls（%d 个像素）", name, colored);
-        Check(colored > 20, what);
-    }
-
     std::wstring path = dir + L"\\" + name + L".bmp";
     sprintf_s(what, "保存图片 %ls", path.c_str());
     Check(SaveBitmap(path, size.cx, size.cy, bits), what);
@@ -197,7 +159,6 @@ int wmain(int argc, wchar_t **argv)
         hfbh::StrokeEngine engine(Hfbh::Tables(), nullptr);
         engine.config.system = hfbh::StrokeSystem::Simplified;
         engine.config.adjustFrequency = false;
-        engine.config.showHolographic = true;
         hfbh::EngineKey g{ hfbh::KeyKind::Letter, U'g', 0 }, h{ hfbh::KeyKind::Letter, U'h', 0 };
         ULONGLONG start = GetTickCount64();
         engine.Handle(g);
@@ -214,7 +175,7 @@ int wmain(int argc, wchar_t **argv)
             if (v.text == L"地") hint = v.hint;
         }
         sprintf_s(what, "简化码 G H：%s（打 G 用时 %llu 毫秒）；“地”旁边写“%s”", U8(page).c_str(), first, U8(hint).c_str());
-        Check(page == L"十 丁 丅 𬂛 𬺰 𠃎 地 要 去 " && hint == L"一+丨+一乙+丨+乙+", what);
+        Check(page == L"十 丁 丅 𬂛 𬺰 𠃎 地 要 去 " && hint == L"一乙丨乙", what);
         Check(Hfbh::ToWide(engine.Preedit()) == L"一丨", "简化码 G H：预编辑区“一丨”");
     }
 
@@ -246,14 +207,14 @@ int wmain(int argc, wchar_t **argv)
     HfbhSettings defaults;
     HfbhSettingsDefaults(&defaults);
     Check(defaults.system == HFBH_SYSTEM_SIMPLIFIED && defaults.layout == HFBH_LAYOUT_LETTERS && defaults.adjustFrequency == 1
-          && defaults.showHolographic == 1 && defaults.noCandidateBeep == 0 && defaults.pageSize == 9 && defaults.vertical == 1
+          && defaults.noCandidateBeep == 0 && defaults.pageSize == 9 && defaults.vertical == 1
           && defaults.fontSize == 16 && defaults.switchKey == HFBH_SWITCH_SHIFT && defaults.switchCommitsCode == 1
           && defaults.halfWidthPunctuation == 0,
-          "设置默认值（简化码、字母键位、调频、显示全息码、竖排、每页 9 个）");
+          "设置默认值（简化码、字母键位、调频、竖排、每页 9 个）");
     Check(!HfbhSettingsSetDWORD(HFBH_S_PAGESIZE, 12), "每页个数越界不写");
     Check(!HfbhSettingsSetDWORD(HFBH_S_FONTSIZE, 17), "字号不在可选值里不写");
 
-    // 候选窗外观：简化码显示全息码（交叉换色）、全息码的提示（六码带省略号）、横排、深色、高 DPI、生僻字
+    // 候选窗外观：简化码的提示（只有五画）、全息码的提示（交叉的带“+”，六码带省略号）、横排、深色、高 DPI、生僻字
     HfbhSettings light = defaults;
     light.theme = HFBH_THEME_LIGHT;
     HfbhSettings dark = defaults;
@@ -262,23 +223,26 @@ int wmain(int argc, wchar_t **argv)
     horizontal.vertical = 0;
     HfbhSettings big = light;
     big.fontSize = 22;
-    std::vector<CandidateViewItem> holo, plain;
+    std::vector<CandidateViewItem> five, ten;
     {
         hfbh::StrokeEngine engine(Hfbh::Tables(), nullptr);
         engine.config.system = hfbh::StrokeSystem::Simplified;
         engine.config.adjustFrequency = false;
         engine.Handle(hfbh::EngineKey{ hfbh::KeyKind::Letter, U'g', 0 });
         engine.Handle(hfbh::EngineKey{ hfbh::KeyKind::Letter, U'h', 0 });
-        holo = ViewItems(engine.PageItems());
+        five = ViewItems(engine.PageItems());
+        bool plus = false;
+        for (const auto &v : five) plus = plus || v.hint.find(L'+') != std::wstring::npos;
+        Check(!plus, "简化码 G H：提示里没有“+”");
     }
     {
         hfbh::StrokeEngine engine(Hfbh::Tables(), nullptr);
         engine.config.system = hfbh::StrokeSystem::Holographic;
         engine.config.adjustFrequency = false;
         engine.Handle(hfbh::EngineKey{ hfbh::KeyKind::Letter, U'h', 0 });
-        plain = ViewItems(engine.PageItems());
+        ten = ViewItems(engine.PageItems());
         std::wstring shi;
-        for (const auto &v : plain)
+        for (const auto &v : ten)
         {
             if (v.text == L"是") shi = v.hint;
         }
@@ -289,11 +253,11 @@ int wmain(int argc, wchar_t **argv)
     rare[0].text = L"\xD840\xDC00";
     rare[1].text = L"\xD86E\xDC34";
     rare[2].text = L"龘";
-    RenderShot(dir, L"holographic_hints_vertical_light", light, 96, holo, 0, FALSE, TRUE, -1);
-    RenderShot(dir, L"holographic_hints_vertical_dark", dark, 96, holo, 3, TRUE, TRUE, 5);
-    RenderShot(dir, L"stroke_hints_vertical_light", light, 96, plain, 0, FALSE, TRUE, -1);
-    RenderShot(dir, L"stroke_hints_horizontal_light", horizontal, 96, plain, 1, TRUE, TRUE, -1);
-    RenderShot(dir, L"holographic_hints_vertical_150", light, 144, holo, 0, FALSE, TRUE, -1);
+    RenderShot(dir, L"five_vertical_light", light, 96, five, 0, FALSE, TRUE, -1);
+    RenderShot(dir, L"five_vertical_dark", dark, 96, five, 3, TRUE, TRUE, 5);
+    RenderShot(dir, L"ten_vertical_light", light, 96, ten, 0, FALSE, TRUE, -1);
+    RenderShot(dir, L"ten_horizontal_light", horizontal, 96, ten, 1, TRUE, TRUE, -1);
+    RenderShot(dir, L"five_vertical_150", light, 144, five, 0, FALSE, TRUE, -1);
     RenderShot(dir, L"rare_big", big, 96, rare, 0, FALSE, FALSE, -1);
 
     CoUninitialize();

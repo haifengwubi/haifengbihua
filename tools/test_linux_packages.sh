@@ -94,7 +94,7 @@ test_ibus() {
   done
   ok "码表、图标、软件信息齐全"
   local want got
-  want="table:stroke-haifeng10 StrokeHaifeng10 画 $I/stroke-haifeng10.svg
+  want="table:stroke-haifeng10 StrokeHaifeng10 十 $I/stroke-haifeng10.svg
 table:stroke-haifeng5 StrokeHaifeng5 笔 $I/stroke-haifeng5.svg"
   got=$(engines)
   [ "$got" = "$want" ] || fail "ibus-table 列出的是：$got"
@@ -142,7 +142,8 @@ test_fcitx5() {
       [ -f "$f" ] || fail "缺少 $f"
     done
   done
-  grep -qx 'Name\[zh_CN\]=海峰笔画（简化码）' $F/inputmethod/stroke-haifeng5.conf || fail "简化码表的名称不对"
+  grep -qx 'Name\[zh_CN\]=海峰笔画' $F/inputmethod/stroke-haifeng5.conf || fail "海峰笔画的名称不对"
+  grep -qx 'Name\[zh_CN\]=海峰十画' $F/inputmethod/stroke-haifeng10.conf || fail "海峰十画的名称不对"
   grep -qx 'Icon=fcitx-stroke-haifeng10' $F/inputmethod/stroke-haifeng10.conf || fail "全息码表的图标名不对"
   ok "码表、输入法配置、图标齐全"
   if ! command -v libime_tabledict >/dev/null; then

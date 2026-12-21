@@ -54,7 +54,6 @@ namespace Hfbh
         config->pageSize = static_cast<int>(settings.pageSize);
         config->vertical = settings.vertical != 0;
         config->adjustFrequency = settings.adjustFrequency != 0;
-        config->showHolographic = settings.showHolographic != 0;
         config->beep = settings.noCandidateBeep != 0;
         config->halfWidthPunctuation = settings.halfWidthPunctuation != 0;
         config->switchCommitsCode = settings.switchCommitsCode != 0;

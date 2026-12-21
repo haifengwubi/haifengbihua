@@ -60,7 +60,7 @@ TABLES = {
           'cname': '海峰笔画（简化码）', 'tname': '海峰筆畫（簡化碼）', 'symbol': '笔'},
     '10': {'name': 'stroke-haifeng10', 'uuid': '6c57c214-bc92-4151-a880-3017ff02948f', 'keys': KEYS,
            'code': '全息码', 'ename': 'StrokeHaifeng10', 'label': 'Haifeng Stroke (holographic codes)',
-           'cname': '海峰笔画（全息码）', 'tname': '海峰筆畫（全息碼）', 'symbol': '笔全'},
+           'cname': '海峰笔画（全息码）', 'tname': '海峰筆畫（全息碼）', 'symbol': '画'},
 }
 
 # ibus-table 的权重：其它行从 PRIMARY 往下排，超过六笔的字的全码行从 SECONDARY 往下排

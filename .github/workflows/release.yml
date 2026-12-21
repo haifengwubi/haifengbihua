@@ -2,7 +2,7 @@ name: 发布
 
 # 推送形如 v1.1 的标签时运行，标签打的提交须已并进 main；也可以在 Actions 页面手动运行，只许在 main 上，
 # 并要填版本号，与全表第一行一致才往下走（标签随发布建立）。
-# 先核对版本号（全表、简化版、规范、CITATION.cff、CHANGELOG），重新生成简化版并比对；再编 Linux 安装包，
+# 先核对版本号（全表、简化版、规范、CITATION.cff、.zenodo.json、CHANGELOG），重新生成简化版并比对；再编 Linux 安装包，
 # 在各发行版的容器里实测（.github/workflows/linux.yml）：三个滚动发行版照常跑、照常报，失败了不拦发布；
 # 同时编 macOS、Windows 输入法，各跑自检和真装测试（.github/workflows/macos.yml、windows.yml）；
 # 都通过以后建立 GitHub Release：全表、简化版、规范，Windows 安装程序、macOS 安装包和八个 Linux 安装包，
@@ -69,6 +69,28 @@ jobs:
           PY
           grep -qx "version: \"$ver\"" CITATION.cff || { echo "CITATION.cff 的版本与标签不一致" >&2; exit 1; }
           grep -q "^## $ver（" CHANGELOG.md || { echo "CHANGELOG.md 里没有 $ver 一节" >&2; exit 1; }
+          # Zenodo 归档时的著录只取 .zenodo.json：版本号，以及与 CITATION.cff 重复的几项，要一致；日期和 DOI 由 Zenodo 自己填
+          python3 -I - "$ver" <<'PY'
+          import json, re, sys
+          ver = sys.argv[1]
+          z = json.loads(open('.zenodo.json', encoding='utf-8').read())
+          cff = open('CITATION.cff', encoding='utf-8').read()
+          one = lambda key: (re.search(r'^' + key + r': "?(.*?)"?$', cff, re.M) or [None, None])[1]
+          words = re.search(r'^keywords:\n((?:  - .*\n?)+)', cff, re.M)
+          name = re.search(r'family-names: "(.*?)"\n\s+given-names: "(.*?)"', cff)
+          bad = []
+          if z.get('version') != ver: bad.append('version 是 %s' % z.get('version'))
+          if z.get('upload_type') != 'dataset': bad.append('upload_type 不是 dataset')
+          if z.get('title') != one('title'): bad.append('title 与 CITATION.cff 不同')
+          if z.get('license') != one('license'): bad.append('license 与 CITATION.cff 不同')
+          if z.get('notes') != one('message'): bad.append('notes 与 CITATION.cff 的 message 不同')
+          if not words or z.get('keywords') != [l[4:] for l in words[1].strip('\n').split('\n')]: bad.append('keywords 与 CITATION.cff 不同')
+          if not name or [c.get('name') for c in z.get('creators', [])] != ['%s, %s' % (name[1], name[2])]: bad.append('creators 与 CITATION.cff 不同')
+          if not re.sub(r'</?p>', '', z.get('description', '')).startswith(one('abstract') or '-'): bad.append('description 不是以 CITATION.cff 的 abstract 开头')
+          bad += ['不要写 ' + k for k in ('doi', 'publication_date', 'related_identifiers') if k in z]
+          if bad:
+              sys.exit('.zenodo.json 有误：' + '；'.join(bad))
+          PY
           # 日期：CHANGELOG 这一版的日期与 CITATION.cff 的 date-released 相同，与运行当天相差不超过一天；
           # 规范“版本：”一行的年月、README 中英文引用里的年份与它相符
           python3 -I - "$ver" <<'PY'

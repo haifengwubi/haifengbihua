@@ -1,0 +1,21 @@
+{
+  "title": "海峰笔画：全汉字笔画码表",
+  "upload_type": "dataset",
+  "version": "1.1",
+  "description": "<p>按笔顺逐笔记码的汉字数字编码及其码表：横竖撇点折记 1 至 5，与别的笔画相交穿过的记 6 至 0。收 Unicode 18.0 的 102,379 个字符。</p><p>Haifeng Stroke: a numeric stroke code for Chinese characters in which crossing strokes are marked, with a code table for 102,379 characters of Unicode 18.0.</p><p>码表和程序用 BSD 三条款许可，规范用 CC BY 4.0。Tables and programs: BSD 3-Clause. Specification: CC BY 4.0.</p>",
+  "creators": [
+    { "name": "孙, 海峰" }
+  ],
+  "keywords": [
+    "汉字",
+    "笔画",
+    "笔顺",
+    "输入法",
+    "Chinese characters",
+    "stroke order",
+    "input method",
+    "Unicode"
+  ],
+  "license": "BSD-3-Clause",
+  "notes": "引用本码表，请按下列信息著录。If you use this table, please cite it as below."
+}

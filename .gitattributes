@@ -1,0 +1,3 @@
+# 码表和检验用例在任何系统上取出都用 LF 换行，与发布的文件逐字节相同
+*.txt text eol=lf
+*.tsv text eol=lf

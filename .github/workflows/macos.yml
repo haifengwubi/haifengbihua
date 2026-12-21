@@ -56,7 +56,7 @@ jobs:
           test -x "$dir/HaifengBihua.app/Contents/MacOS/HaifengBihua"
           a=$(defaults read "$dir/HaifengWubi.app/Contents/Info" CFBundleIdentifier)
           b=$(defaults read "$dir/HaifengBihua.app/Contents/Info" CFBundleIdentifier)
-          echo "海峰五笔 $a，海峰笔画 $b"
+          echo "海峰五笔 ${a}；海峰笔画 ${b}"
           [ "$a" != "$b" ]
           "$dir/HaifengBihua.app/Contents/MacOS/HaifengBihua" --selftest > /dev/null
           "$dir/HaifengBihua.app/Contents/MacOS/HaifengBihua" --status || true

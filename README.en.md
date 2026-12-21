@@ -82,9 +82,9 @@ The table has properties that anyone can check; see section 12 of the specificat
 
 ## Six-digit input
 
-For input, the recommended scheme takes six digits: the whole code if the character has six strokes or fewer, otherwise the first five strokes and the last one. Typing the 3,500 Level 1 characters of the Table of General Standard Chinese Characters, weighted by frequency, the wanted character is the first candidate 92.2% of the time and among the first three 98.9% of the time (84.7% and 97.0% with the simplified code).
+The six-digit code (the first five strokes plus the last one) is the signature of Haifeng Stroke and a shortcut in typing: type the strokes in writing order and pick the character as soon as it appears; for a character of more than six strokes you may also type just the first five strokes and the last one. Typing the 3,500 Level 1 characters of the Table of General Standard Chinese Characters, weighted by frequency, the wanted character is the first candidate 92.2% of the time and among the first three 98.9% of the time (84.7% and 97.0% with the simplified code).
 
-**Coming later**: an input method based on this six-digit scheme is being designed and will be released separately.
+**Coming later**: the Haifeng Stroke input method is in the works: two tables for ibus-table and Fcitx 5 on Linux, and standalone programs for Windows and macOS.
 
 ## History
 

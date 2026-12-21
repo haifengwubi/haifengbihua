@@ -291,7 +291,12 @@ final class StrokeTable {
             if !item.exact { rest.append(item) } else if late[Int(c)] { lateOnes.append(item) } else { first.append(item) }
         }
         let fill = min(rest.count, max(0, page - first.count))
-        return first + rest[0..<fill] + lateOnes + rest[fill...]
+        var result = first
+        result.reserveCapacity(touched.count)
+        result.append(contentsOf: rest[0..<fill])
+        result.append(contentsOf: lateOnes)
+        result.append(contentsOf: rest[fill...])
+        return result
     }
 }
 

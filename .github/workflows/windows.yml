@@ -10,8 +10,10 @@ on:
       - '全汉字笔画码表.txt'
       - '全汉字笔画码表_简化版.txt'
       - 'tools/lookup_ref.py'
+      - 'tools/export_linux.py'
       - 'tools/char_order.txt'
       - 'tests/lookup_cases.tsv'
+      - '.gitattributes'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
   workflow_call:

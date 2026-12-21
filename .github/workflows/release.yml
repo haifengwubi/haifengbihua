@@ -133,19 +133,20 @@ jobs:
             [ "$v" = "${TAG#v}" ] || { echo "$p.rpm 的版本 $v 与 $TAG 不一致" >&2; exit 1; }
           done
           cp build/macos/HaifengBihua-macOS.zip build/windows/HaifengBihua-Setup.exe build/release/
-          python3 -m pip install --quiet --disable-pip-version-check pefile
           python3 - "${TAG#v}" <<'PY'
-          import plistlib, sys, zipfile
-          import pefile
+          import plistlib, struct, sys, zipfile
           ver = sys.argv[1]
           with zipfile.ZipFile('build/release/HaifengBihua-macOS.zip') as z:
               info = plistlib.loads(z.read('HaifengBihua.app/Contents/Info.plist'))
           if info.get('CFBundleShortVersionString') != ver:
               sys.exit('HaifengBihua-macOS.zip 的版本 %s 与 %s 不一致' % (info.get('CFBundleShortVersionString'), ver))
-          pe = pefile.PE('build/release/HaifengBihua-Setup.exe', fast_load=True)
-          pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])
-          fixed = pe.VS_FIXEDFILEINFO[0]
-          got = [fixed.FileVersionMS >> 16, fixed.FileVersionMS & 0xFFFF, fixed.FileVersionLS >> 16, fixed.FileVersionLS & 0xFFFF]
+          # 安装程序的版本信息（VS_FIXEDFILEINFO）以 0xFEEF04BD 起首，其后第 8 个字节起是文件版本号
+          data = open('build/release/HaifengBihua-Setup.exe', 'rb').read()
+          i = data.find(b'\xbd\x04\xef\xfe')
+          if i < 0:
+              sys.exit('HaifengBihua-Setup.exe 里找不到版本信息')
+          ms, ls = struct.unpack_from('<II', data, i + 8)
+          got = [ms >> 16, ms & 0xFFFF, ls >> 16, ls & 0xFFFF]
           want = ([int(x) for x in ver.split('.')] + [0, 0, 0, 0])[:4]
           if got != want:
               sys.exit('HaifengBihua-Setup.exe 的版本 %s 与 %s 不一致' % ('.'.join(map(str, got)), ver))

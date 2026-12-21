@@ -44,6 +44,10 @@
 | `tools/char_order.txt` | 输入法码表排候选先后用的单字次序表，由 `tools/make_char_order.py` 生成，来源见 NOTICE.md |
 | `tools/lookup_ref.py` | 输入法查码的参考实现；生成程序用码表和检验用例 |
 | `tests/lookup_cases.tsv` | 查码的检验用例 |
+| `tools/package_linux.sh` | 编 Linux 安装包 |
+| `tools/test_linux_packages.sh`、`tools/linux_ui_test.py` | 在各发行版里实测 Linux 安装包 |
+| `platforms/linux/` | Linux 版的说明和软件信息 |
+| `icons/` | 输入法图标 |
 | `NOTICE.md` | 来源与致谢 |
 | `CITATION.cff` | 引用信息 |
 | `CHANGELOG.md` | 更新记录 |
@@ -96,7 +100,18 @@ U+5316	化	3280	3235,3215
 
 打一级字 3,500 个，按字频加权，要打的字排在第一位的有 92.2%，排在前三位的有 98.9%；只分五类时是 84.7% 和 97.0%。详见规范第十三节。
 
-**预告**：海峰笔画输入法正在制作。Linux 上是 ibus-table、Fcitx 5 用的两张码表，Windows、macOS 上是单独的程序。
+**预告**：Windows、macOS 上的海峰笔画输入法是单独的程序，正在制作。
+
+## 安装
+
+Linux 上用 IBus、Fcitx 5 的两张码表，在 [GitHub 发布页](https://github.com/haifengwubi/haifengbihua/releases) 下载：
+
+| 框架 | 简化码 | 全息码 |
+| --- | --- | --- |
+| IBus（GNOME 等桌面） | `ibus-table-stroke-haifeng` | `ibus-table-stroke-haifeng10` |
+| Fcitx 5（KDE 等桌面） | `fcitx5-table-stroke-haifeng` | `fcitx5-table-stroke-haifeng10` |
+
+各有 deb、rpm。装好后在输入法设置里添加“海峰笔画（简化码）”或“海峰笔画（全息码）”，照笔顺用 g h t y n 打横竖撇点折，全息码另用 f j r u b 打相交的笔画。打错了、没有候选的时候按退格，不要按空格。安装命令和用法见 [platforms/linux/README.md](platforms/linux/README.md)。
 
 ## 来历
 

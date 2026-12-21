@@ -56,10 +56,10 @@ final class Settings {
             Key.adjustFrequency: true,
             Key.showHolographic: true,
             Key.noCandidateBeep: false,
-            Key.orientation: CandidateOrientation.horizontal.rawValue,
+            Key.orientation: CandidateOrientation.vertical.rawValue,
             Key.fontSize: 16,
             Key.fontName: "",
-            Key.pageSize: 5,
+            Key.pageSize: 9,
             Key.theme: CandidateTheme.system.rawValue,
             Key.switchKey: SwitchKey.shift.rawValue,
             Key.switchCommitsCode: true,
@@ -95,7 +95,7 @@ final class Settings {
     }
 
     var orientation: CandidateOrientation {
-        get { CandidateOrientation(rawValue: defaults.string(forKey: Key.orientation) ?? "") ?? .horizontal }
+        get { CandidateOrientation(rawValue: defaults.string(forKey: Key.orientation) ?? "") ?? .vertical }
         set { defaults.set(newValue.rawValue, forKey: Key.orientation) }
     }
 
@@ -111,7 +111,7 @@ final class Settings {
     }
 
     var pageSize: Int {
-        get { Settings.pageSizes.contains(defaults.integer(forKey: Key.pageSize)) ? defaults.integer(forKey: Key.pageSize) : 5 }
+        get { Settings.pageSizes.contains(defaults.integer(forKey: Key.pageSize)) ? defaults.integer(forKey: Key.pageSize) : 9 }
         set { defaults.set(newValue, forKey: Key.pageSize) }
     }
 

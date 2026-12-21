@@ -19,6 +19,11 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      release:
+        description: 由发布流程调用时为真：滚动发行版的实测照常跑、照常报，失败了不拦发布
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -75,6 +80,8 @@ jobs:
           - opensuse/tumbleweed
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # 发布时，三个滚动发行版自己坏了不该卡住发布；平时的 CI 照旧，哪一项失败都算失败
+    continue-on-error: ${{ inputs.release == true && (matrix.image == 'debian:sid' || matrix.image == 'fedora:rawhide' || matrix.image == 'opensuse/tumbleweed') }}
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4

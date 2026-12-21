@@ -46,6 +46,8 @@ The complete rules, sources and compilation process are in the specification, [�
 | `tests/lookup_cases.tsv` | Test cases for candidate lookup |
 | `tools/package_linux.sh` | Builds the Linux packages |
 | `tools/test_linux_packages.sh`, `tools/linux_ui_test.py` | Test the Linux packages on each distribution |
+| `platforms/windows/` | Source code and notes for the Windows input method |
+| `platforms/macos/` | Source code and notes for the macOS input method |
 | `platforms/linux/` | Notes and AppStream metadata for Linux |
 | `icons/` | Input method icons |
 | `NOTICE.md` | Sources and acknowledgements |
@@ -90,7 +92,15 @@ The six-digit code (the first five strokes plus the last one) is the signature o
 
 ## Installation
 
-On Linux, Haifeng Stroke comes as two tables for IBus and Fcitx 5, on the [GitHub releases page](https://github.com/haifengwubi/haifengbihua/releases):
+Downloads are on the [GitHub releases page](https://github.com/haifengwubi/haifengbihua/releases).
+
+**Windows 10 and 11**: `HaifengBihua-Setup.exe`. It installs on x64 and Arm Windows and works in both 32-bit and 64-bit programs. Run the installer and press Win+Space to switch to “海峰笔画” (Haifeng Stroke). The installer is not code-signed; if “Windows protected your PC” appears, check where the file came from, then click “More info → Run anyway”. Notes are in [platforms/windows/README.md](platforms/windows/README.md) (Chinese).
+
+**macOS 11 and later**: `HaifengBihua-macOS.zip`, universal for Apple silicon and Intel. Unzip it and double-click “海峰笔画”; the program installs itself into your Input Methods folder, enables itself and switches to it. The package has no Apple developer signature, so the system blocks the first launch: go to System Settings → Privacy & Security, click “Open Anyway”, and open it again. Notes are in [platforms/macos/README.md](platforms/macos/README.md) (Chinese).
+
+On Windows and macOS there is a single input method, “海峰笔画”; the simplified or holographic code is chosen in its settings (simplified by default). Both can be installed alongside Haifeng Wubi.
+
+**Linux**: two tables for IBus and Fcitx 5:
 
 | Framework | Simplified code | Holographic code |
 | --- | --- | --- |

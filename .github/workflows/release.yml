@@ -4,7 +4,9 @@ name: 发布
 # 并要填版本号，与全表第一行一致才往下走（标签随发布建立）。
 # 先核对版本号（全表、简化版、规范、CITATION.cff、CHANGELOG），重新生成简化版并比对；再编 Linux 安装包，
 # 在各发行版的容器里实测（.github/workflows/linux.yml）：三个滚动发行版照常跑、照常报，失败了不拦发布；
-# 都通过以后建立 GitHub Release：全表、简化版、规范和八个 Linux 安装包，连同全部文件的 SHA-256 校验值。
+# 同时编 macOS、Windows 输入法，各跑自检和真装测试（.github/workflows/macos.yml、windows.yml）；
+# 都通过以后建立 GitHub Release：全表、简化版、规范，Windows 安装程序、macOS 安装包和八个 Linux 安装包，
+# 连同全部文件的 SHA-256 校验值。
 # 发布页的文件名用英文；全表、简化版、规范与仓库里对应的文件逐字节相同。
 on:
   push:
@@ -77,8 +79,16 @@ jobs:
     with:
       release: true
 
+  macos:
+    needs: check
+    uses: ./.github/workflows/macos.yml
+
+  windows:
+    needs: check
+    uses: ./.github/workflows/windows.yml
+
   release:
-    needs: [check, linux]
+    needs: [check, linux, macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -92,6 +102,18 @@ jobs:
         with:
           name: HaifengBihua-Linux
           path: build/linux
+
+      - name: 取回 macOS 安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: HaifengBihua-macOS
+          path: build/macos
+
+      - name: 取回 Windows 安装程序
+        uses: actions/download-artifact@v4
+        with:
+          name: HaifengBihua-Windows
+          path: build/windows
 
       - name: 准备发布文件
         run: |
@@ -110,6 +132,25 @@ jobs:
             v=$(rpm -qp --qf '%{VERSION}' "build/release/$p.rpm" 2>/dev/null)
             [ "$v" = "${TAG#v}" ] || { echo "$p.rpm 的版本 $v 与 $TAG 不一致" >&2; exit 1; }
           done
+          cp build/macos/HaifengBihua-macOS.zip build/windows/HaifengBihua-Setup.exe build/release/
+          python3 -m pip install --quiet --disable-pip-version-check pefile
+          python3 - "${TAG#v}" <<'PY'
+          import plistlib, sys, zipfile
+          import pefile
+          ver = sys.argv[1]
+          with zipfile.ZipFile('build/release/HaifengBihua-macOS.zip') as z:
+              info = plistlib.loads(z.read('HaifengBihua.app/Contents/Info.plist'))
+          if info.get('CFBundleShortVersionString') != ver:
+              sys.exit('HaifengBihua-macOS.zip 的版本 %s 与 %s 不一致' % (info.get('CFBundleShortVersionString'), ver))
+          pe = pefile.PE('build/release/HaifengBihua-Setup.exe', fast_load=True)
+          pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])
+          fixed = pe.VS_FIXEDFILEINFO[0]
+          got = [fixed.FileVersionMS >> 16, fixed.FileVersionMS & 0xFFFF, fixed.FileVersionLS >> 16, fixed.FileVersionLS & 0xFFFF]
+          want = ([int(x) for x in ver.split('.')] + [0, 0, 0, 0])[:4]
+          if got != want:
+              sys.exit('HaifengBihua-Setup.exe 的版本 %s 与 %s 不一致' % ('.'.join(map(str, got)), ver))
+          print('macOS 安装包、Windows 安装程序的版本都是', ver)
+          PY
           cd build/release
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -128,14 +169,19 @@ jobs:
           print('| `stroke-haifeng10.txt` | 全汉字笔画码表.txt：全表，全息码 |')
           print('| `stroke-haifeng5.txt` | 全汉字笔画码表_简化版.txt：简化版 |')
           print('| `haifengbihua-spec.txt` | 海峰笔画编码规范.txt |')
+          print('| `HaifengBihua-Setup.exe` | Windows 10、11 安装程序：x64 版、Arm 版 Windows，32 位、64 位程序都能用 |')
+          print('| `HaifengBihua-macOS.zip` | macOS 11 及以后：Apple 芯片与 Intel 通用 |')
           print('| `ibus-table-stroke-haifeng.deb`、`.rpm` | Linux，IBus：简化码 |')
           print('| `ibus-table-stroke-haifeng10.deb`、`.rpm` | Linux，IBus：全息码 |')
           print('| `fcitx5-table-stroke-haifeng.deb`、`.rpm` | Linux，Fcitx 5：简化码 |')
           print('| `fcitx5-table-stroke-haifeng10.deb`、`.rpm` | Linux，Fcitx 5：全息码 |')
           print()
-          print('全表、简化版、规范与仓库里对应的文件逐字节相同。Linux 安装包的装法和用法见 '
-                '[platforms/linux/README.md](https://github.com/haifengwubi/haifengbihua/blob/%s/platforms/linux/README.md)。'
-                % os.environ['TAG'])
+          base = 'https://github.com/haifengwubi/haifengbihua/blob/%s/platforms/' % os.environ['TAG']
+          print('全表、简化版、规范与仓库里对应的文件逐字节相同。装法和用法见 '
+                '[Windows](%swindows/README.md)、[macOS](%smacos/README.md)、[Linux](%slinux/README.md) 的说明。'
+                % (base, base, base))
+          print('Windows 安装程序和 macOS 安装包没有代码签名：Windows 上若出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”；'
+                'macOS 上第一次打开被拦下时，到“系统设置 → 隐私与安全性”点“仍要打开”。')
           print('各文件的 SHA-256 校验值见 SHA256SUMS.txt。')
           PY
           cat build/notes.md

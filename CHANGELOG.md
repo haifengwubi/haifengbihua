@@ -2,12 +2,13 @@
 
 版本号与海峰五笔各自独立。规范和码表共用一个版本号。
 
-## 未发布
+## 1.1（2026-12-21）
 
+- 新增 Linux 安装包：IBus 用的 `ibus-table-stroke-haifeng`（简化码）、`ibus-table-stroke-haifeng10`（全息码），Fcitx 5 用的 `fcitx5-table-stroke-haifeng`、`fcitx5-table-stroke-haifeng10`，各有 deb、rpm。安装和用法见 `platforms/linux/README.md`。
 - 新增输入法码表的导出脚本 `tools/export_linux.py`：由全表生成 ibus-table、Fcitx 5 用的 `stroke-haifeng5`（简化码）和 `stroke-haifeng10`（全息码）。只有单字，收字与全表相同；每个字的正码、容错码都收，超过六笔的字另有“前五笔加末笔”的六码。
 - 新增单字次序表 `tools/char_order.txt` 和生成它的 `tools/make_char_order.py`，只用来排候选的先后；来源只有 Unihan 数据库：其中的字频、《通用规范汉字表》的序号和《通用规范汉字字典》的读音。
 - 新增查码的参考实现 `tools/lookup_ref.py` 和检验用例 `tests/lookup_cases.tsv`。
-- 全表、简化版和规范没有改动。
+- 全表、简化版和规范的内容没有改动，只有第一行的版本号改为 1.1。
 
 ## 1.0（2026-12-20）
 

@@ -98,9 +98,9 @@ Two independent encodings were compared character by character, and disagreement
 
 ## Citation
 
-> SUN Haifeng. Haifeng Stroke: A Stroke Code Table for All Han Characters. Version 1.0. 2026. https://github.com/haifengwubi/haifengbihua. DOI: 10.5281/zenodo.25451013
+> SUN Haifeng. Haifeng Stroke: A Stroke Code Table for All Han Characters. Version 1.1. 2026. https://github.com/haifengwubi/haifengbihua. DOI: 10.5281/zenodo.25451012
 
-The DOI of version 1.0 is [10.5281/zenodo.25451013](https://doi.org/10.5281/zenodo.25451013). [10.5281/zenodo.25451012](https://doi.org/10.5281/zenodo.25451012) stands for all versions and always resolves to the latest one. Both are archived on Zenodo.
+[10.5281/zenodo.25451012](https://doi.org/10.5281/zenodo.25451012) stands for all versions and always resolves to the latest one; the DOI of version 1.0 is [10.5281/zenodo.25451013](https://doi.org/10.5281/zenodo.25451013). Both are archived on Zenodo.
 
 ## License
 

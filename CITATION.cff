@@ -7,9 +7,9 @@ authors:
   - family-names: "孙"
     given-names: "海峰"
     alias: "SUN Haifeng"
-version: "1.0"
-date-released: "2026-12-20"
-doi: 10.5281/zenodo.25451013
+version: "1.1"
+date-released: "2026-12-21"
+doi: 10.5281/zenodo.25451012
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25451013

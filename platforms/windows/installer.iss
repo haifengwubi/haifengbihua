@@ -62,6 +62,7 @@ Source: "{#Root}\build\app\stroke-haifeng10.tsv"; DestDir: "{app}"; Flags: ignor
 Source: "tsf\image\hb.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "tsf\LICENSE-SampleIME.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "LICENSE-ChineseSimplified.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\海峰笔画设置"; Filename: "{app}\hfbh-settings.exe"; IconFilename: "{app}\hb.ico"; Comment: "简化码、全息码、键位、候选窗、切换键等设置"

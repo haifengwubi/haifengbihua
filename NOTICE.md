@@ -102,6 +102,8 @@ authorization of the copyright holder.
 
 Windows 版输入法的外壳（`platforms/windows/tsf/`）照搬海峰五笔的 Windows 版，底子是微软官方示例库 Windows-classic-samples 里的 SampleIME，以 MIT 许可发布，许可文件随代码放在 `platforms/windows/tsf/LICENSE-SampleIME.txt`，安装程序也一并装上。
 
+Windows 安装程序的中文界面文字 `platforms/windows/ChineseSimplified.isl` 取自 GitHub 上的 kira-96/Inno-Setup-Chinese-Simplified-Translation，以 MIT 许可发布（Copyright (c) 2019 - 2020 kirakira），许可文件放在 `platforms/windows/LICENSE-ChineseSimplified.txt`，安装程序也一并装上。
+
 ## 致谢
 
 - 徐孟罗、唐捺之、谢振斌三位，以及当年参与整理码表的《五笔爱好者》论坛网友和深圳大学的同学。

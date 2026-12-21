@@ -1,0 +1,30 @@
+# 发布当天的次序
+
+以 1.1 为例。每一步做完、核过，再做下一步。
+
+1. **作者说“发”。** 前提是作者在 Windows、macOS 上都试过测试包。
+
+2. **改日期，并进 main。** 在 release-1.1 上把日期改成发布当天：CHANGELOG 的“## 1.1（年-月-日）”、CITATION.cff 的 date-released 两处必改；跨了月，改规范“版本：”一行的年月；跨了年，再改 README、README.en 引用里的年份。推上去，等 Linux 安装包、macOS、Windows 三个流程都通过，再把 release-1.1 快进并入 main。发布流程会核对这几处日期是否一致、是否与当天相差不超过一天，漏改的发不出去。
+
+3. **运行发布流程。** 在 GitHub 的 Actions 页面选“发布”，点 Run workflow，分支选 main，版本填 1.1。流程跑完，Release v1.1 上应有 14 个文件：全表、简化版、规范，Windows 安装程序、macOS 安装包，八个 Linux 安装包，加上 SHA256SUMS.txt。
+
+4. **Zenodo。** 不用另外操作：GitHub 上一发布，Zenodo 就自动存一份（1.0 就是这样存进去的，存档文件名是 haifengwubi/haifengbihua-v1.0.zip）。过半小时左右，核对 <https://doi.org/10.5281/zenodo.25451012> 已指到 1.1 的记录。一小时还没有，作者登录 Zenodo，到 GitHub 那一页看这个仓库的开关和报错。
+
+5. **下载点。** okuc.net 每 10 分钟查一次 GitHub 上的新版。核对 <https://okuc.net/haifengbihua/download/latest.json> 的版本已是 1.1，下载目录里 14 个文件齐全。这一步要排在第 6 步前面：主页上的下载按钮指向这里，文件没同步过来，按钮就是坏的。
+
+6. **主页仓库。** 在 haifengwubi.github.io 的 bihua-home 分支上，把 haifengbihua/index.html 里 REL 的 date 填成发布当天，并进 main。同一次并进去的还有海峰五笔主页上“海峰笔画”一栏的改动。等 10 分钟，让服务器同步过来。
+
+7. **服务器。** 作者登录服务器，照抄运行：
+
+   ```sh
+   sudo bash /srv/okuc-site/current/tools/okuc-bh-setup.sh
+   ```
+
+   这是第 6 步同步过来的那份脚本。最后几行应是两行 200，加一行“下载点上的版本：1.1”。校验不过时，脚本会恢复原来的配置，线上照旧，并打出报错。
+
+8. **核对。**
+   - <https://okuc.net/haifengbihua/>：海峰笔画主页，写着 1.1 和发布日期；
+   - <https://okuc.net/haifengwubi/>：码表一栏写着海峰笔画 1.1，链到海峰笔画主页；
+   - <https://haifengbihua.com>：转到 <https://okuc.net/haifengbihua/>；
+   - <https://okuc.net/haifengwubi/haifengbihua/>：转到 <https://okuc.net/haifengbihua/>；
+   - Zenodo：见第 4 步。

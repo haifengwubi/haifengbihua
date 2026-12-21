@@ -19,7 +19,7 @@ identifiers:
     description: "所有版本，总指向最新一版 All versions, resolving to the latest"
 license: BSD-3-Clause
 repository-code: "https://github.com/haifengwubi/haifengbihua"
-url: "https://okuc.net/haifengwubi/"
+url: "https://okuc.net/haifengbihua/"
 keywords:
   - 汉字
   - 笔画

@@ -69,6 +69,32 @@ jobs:
           PY
           grep -qx "version: \"$ver\"" CITATION.cff || { echo "CITATION.cff 的版本与标签不一致" >&2; exit 1; }
           grep -q "^## $ver（" CHANGELOG.md || { echo "CHANGELOG.md 里没有 $ver 一节" >&2; exit 1; }
+          # 日期：CHANGELOG 这一版的日期与 CITATION.cff 的 date-released 相同，与运行当天相差不超过一天；
+          # 规范“版本：”一行的年月、README 中英文引用里的年份与它相符
+          python3 -I - "$ver" <<'PY'
+          import datetime, re, sys
+          ver = sys.argv[1]
+          m = re.search(r'^## ' + re.escape(ver) + r'（(\d{4})-(\d{2})-(\d{2})）', open('CHANGELOG.md', encoding='utf-8').read(), re.M)
+          if not m:
+              sys.exit('CHANGELOG.md 的 %s 一节没有写成“## %s（年-月-日）”' % (ver, ver))
+          d = datetime.date(int(m[1]), int(m[2]), int(m[3]))
+          bad = []
+          c = re.search(r'^date-released: "(\d{4}-\d{2}-\d{2})"$', open('CITATION.cff', encoding='utf-8').read(), re.M)
+          if not c or c[1] != d.isoformat():
+              bad.append('CITATION.cff 的 date-released（%s）与 CHANGELOG 的 %s 不同' % (c[1] if c else '没有', d))
+          today = datetime.datetime.now(datetime.timezone.utc).date()
+          if abs((today - d).days) > 1:
+              bad.append('CHANGELOG 写的日期 %s 与今天（%s，UTC）相差超过一天' % (d, today))
+          s = re.search(r'^版本：' + re.escape(ver) + r'（(\d{4}) 年 (\d{1,2}) 月）', open('海峰笔画编码规范.txt', encoding='utf-8').read(), re.M)
+          if not s or (int(s[1]), int(s[2])) != (d.year, d.month):
+              bad.append('规范“版本：”一行的年月与 %d 年 %d 月不符' % (d.year, d.month))
+          for f, pat in (('README.md', '版本 %s. %d.'), ('README.en.md', 'Version %s. %d.')):
+              if pat % (ver, d.year) not in open(f, encoding='utf-8').read():
+                  bad.append('%s 引用里的年份不是 %d' % (f, d.year))
+          if bad:
+              sys.exit('日期不一致：\n' + '\n'.join(bad))
+          print('日期一致：', d)
+          PY
           python3 -I tools/make_bihua_simple.py 全汉字笔画码表.txt "$RUNNER_TEMP/simple.txt"
           cmp "$RUNNER_TEMP/simple.txt" 全汉字笔画码表_简化版.txt
           echo "tag=v$ver" >> "$GITHUB_OUTPUT"

@@ -171,7 +171,7 @@ jobs:
           cp 全汉字笔画码表.txt build/release/stroke-haifeng10.txt
           cp 全汉字笔画码表_简化版.txt build/release/stroke-haifeng5.txt
           cp 海峰笔画编码规范.txt build/release/haifengbihua-spec.txt
-          for p in ibus-table-stroke-haifeng ibus-table-stroke-haifeng10 fcitx5-table-stroke-haifeng fcitx5-table-stroke-haifeng10; do
+          for p in ibus-table-stroke-haifeng ibus-table-stroke-haifeng-plus fcitx5-table-stroke-haifeng fcitx5-table-stroke-haifeng-plus; do
             for ext in deb rpm; do
               cp "build/linux/$p.$ext" build/release/
             done
@@ -221,9 +221,9 @@ jobs:
           print('| `HaifengBihua-Setup.exe` | Windows 10、11 安装程序：x64 版、Arm 版 Windows，32 位、64 位程序都能用 |')
           print('| `HaifengBihua-macOS.zip` | macOS 11 及以后：Apple 芯片与 Intel 通用 |')
           print('| `ibus-table-stroke-haifeng.deb`、`.rpm` | Linux，IBus：海峰笔画（五画，简化码） |')
-          print('| `ibus-table-stroke-haifeng10.deb`、`.rpm` | Linux，IBus：海峰十画（十画，全息码） |')
+          print('| `ibus-table-stroke-haifeng-plus.deb`、`.rpm` | Linux，IBus：海峰十画（十画，全息码） |')
           print('| `fcitx5-table-stroke-haifeng.deb`、`.rpm` | Linux，Fcitx 5：海峰笔画（五画，简化码） |')
-          print('| `fcitx5-table-stroke-haifeng10.deb`、`.rpm` | Linux，Fcitx 5：海峰十画（十画，全息码） |')
+          print('| `fcitx5-table-stroke-haifeng-plus.deb`、`.rpm` | Linux，Fcitx 5：海峰十画（十画，全息码） |')
           print()
           base = 'https://github.com/haifengwubi/haifengbihua/blob/%s/platforms/' % os.environ['TAG']
           print('全表、简化版、规范与仓库里对应的文件逐字节相同。装法和用法见 '

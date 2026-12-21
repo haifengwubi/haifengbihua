@@ -3,7 +3,7 @@
   <id>org.freedesktop.ibus.engine.table.stroke_haifeng10</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>BSD-3-Clause</project_license>
-  <name>Haifeng Stroke 10</name>
+  <name>Haifeng Stroke Plus</name>
   <name xml:lang="zh_CN">海峰十画</name>
   <summary>Chinese stroke-order input method that also marks crossing strokes</summary>
   <summary xml:lang="zh_CN">按笔顺输入的汉字输入法，区分相交的笔画</summary>

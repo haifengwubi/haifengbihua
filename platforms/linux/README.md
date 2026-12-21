@@ -7,23 +7,23 @@ Linux 上的海峰笔画用系统自带的码表引擎：IBus 的 ibus-table 和
 | 包名 | 输入法 | 依赖 | 装入的文件 |
 |---|---|---|---|
 | `ibus-table-stroke-haifeng` | 海峰笔画（简化码） | ibus-table 1.16 以上 | `/usr/share/ibus-table/tables/stroke-haifeng5.db`，图标 `/usr/share/ibus-table/icons/stroke-haifeng5.svg`，`/usr/share/metainfo/` 下的软件信息 |
-| `ibus-table-stroke-haifeng10` | 海峰十画（全息码） | ibus-table 1.16 以上 | `stroke-haifeng10.db` 等，位置同上 |
+| `ibus-table-stroke-haifeng-plus` | 海峰十画（全息码） | ibus-table 1.16 以上 | `stroke-haifeng10.db` 等，位置同上 |
 | `fcitx5-table-stroke-haifeng` | 海峰笔画（简化码） | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `/usr/share/fcitx5/table/stroke-haifeng5.main.dict`、`/usr/share/fcitx5/inputmethod/stroke-haifeng5.conf`，hicolor 主题里的图标 `fcitx-stroke-haifeng5` |
-| `fcitx5-table-stroke-haifeng10` | 海峰十画（全息码） | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `stroke-haifeng10.main.dict` 等，位置同上 |
+| `fcitx5-table-stroke-haifeng-plus` | 海峰十画（全息码） | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `stroke-haifeng10.main.dict` 等，位置同上 |
 
 每个包都有 deb（Debian、Ubuntu 等）和 rpm（Fedora、openSUSE 等）两种，在 [GitHub 发布页](https://github.com/haifengwubi/haifengbihua/releases) 下载，各文件的 SHA-256 见 `SHA256SUMS.txt`。
 
 ## 安装
 
-GNOME 等桌面一般用 IBus，KDE 等桌面一般用 Fcitx 5。两张码表可以都装，也可以只装一张。下面以 IBus 的两个包为例，Fcitx 5 的把包名换成 `fcitx5-table-stroke-haifeng`、`fcitx5-table-stroke-haifeng10`。
+GNOME 等桌面一般用 IBus，KDE 等桌面一般用 Fcitx 5。两个输入法各打各的：海峰十画里，相交的笔画要用 f j r u b 打，照五画打不出来。两种都要用就都装。下面以 IBus 的两个包为例，Fcitx 5 的把包名换成 `fcitx5-table-stroke-haifeng`、`fcitx5-table-stroke-haifeng-plus`。
 
 ```sh
 # Debian、Ubuntu
-sudo apt install ./ibus-table-stroke-haifeng.deb ./ibus-table-stroke-haifeng10.deb
+sudo apt install ./ibus-table-stroke-haifeng.deb ./ibus-table-stroke-haifeng-plus.deb
 # Fedora
-sudo dnf install ./ibus-table-stroke-haifeng.rpm ./ibus-table-stroke-haifeng10.rpm
+sudo dnf install ./ibus-table-stroke-haifeng.rpm ./ibus-table-stroke-haifeng-plus.rpm
 # openSUSE（安装包没有签名）
-sudo zypper install --allow-unsigned-rpm ./ibus-table-stroke-haifeng.rpm ./ibus-table-stroke-haifeng10.rpm
+sudo zypper install --allow-unsigned-rpm ./ibus-table-stroke-haifeng.rpm ./ibus-table-stroke-haifeng-plus.rpm
 ```
 
 **IBus**：装好后注销重新登录，在“设置 → 键盘 → 输入源”里添加，在“汉语”一类下找“海峰笔画”或“海峰十画”。不是 GNOME 的桌面，在 IBus 首选项（`ibus-setup`）的“输入法”页里添加。
@@ -48,9 +48,9 @@ sudo zypper install --allow-unsigned-rpm ./ibus-table-stroke-haifeng.rpm ./ibus-
 ## 卸载
 
 ```sh
-sudo apt remove ibus-table-stroke-haifeng ibus-table-stroke-haifeng10      # Debian、Ubuntu
-sudo dnf remove ibus-table-stroke-haifeng ibus-table-stroke-haifeng10      # Fedora
-sudo zypper remove ibus-table-stroke-haifeng ibus-table-stroke-haifeng10   # openSUSE
+sudo apt remove ibus-table-stroke-haifeng ibus-table-stroke-haifeng-plus      # Debian、Ubuntu
+sudo dnf remove ibus-table-stroke-haifeng ibus-table-stroke-haifeng-plus      # Fedora
+sudo zypper remove ibus-table-stroke-haifeng ibus-table-stroke-haifeng-plus   # openSUSE
 ```
 
 ## 码表、打包和测试

@@ -116,8 +116,8 @@ Windows、macOS 上只有一个输入法“海峰笔画”，在设置里选五�
 
 | 框架 | 海峰笔画 | 海峰十画 |
 | --- | --- | --- |
-| IBus（GNOME 等桌面） | `ibus-table-stroke-haifeng` | `ibus-table-stroke-haifeng10` |
-| Fcitx 5（KDE 等桌面） | `fcitx5-table-stroke-haifeng` | `fcitx5-table-stroke-haifeng10` |
+| IBus（GNOME 等桌面） | `ibus-table-stroke-haifeng` | `ibus-table-stroke-haifeng-plus` |
+| Fcitx 5（KDE 等桌面） | `fcitx5-table-stroke-haifeng` | `fcitx5-table-stroke-haifeng-plus` |
 
 各有 deb、rpm。装好后在输入法设置里添加“海峰笔画”或“海峰十画”，照笔顺用 g h t y n 打横竖撇点折，海峰十画另用 f j r u b 打相交的笔画。打错了、没有候选的时候按退格，不要按空格。安装命令和用法见 [platforms/linux/README.md](platforms/linux/README.md)。
 

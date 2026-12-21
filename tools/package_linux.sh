@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # 生成海峰笔画输入法的 Linux 安装包，四个包各出 deb 和 rpm：
-#   ibus-table-stroke-haifeng       简化码表 stroke-haifeng5，IBus（ibus-table）用
-#   fcitx5-table-stroke-haifeng     简化码表 stroke-haifeng5，Fcitx 5 用
-#   ibus-table-stroke-haifeng10     全息码表 stroke-haifeng10，IBus 用
-#   fcitx5-table-stroke-haifeng10   全息码表 stroke-haifeng10，Fcitx 5 用
+#   ibus-table-stroke-haifeng          海峰笔画：简化码表 stroke-haifeng5，IBus（ibus-table）用
+#   fcitx5-table-stroke-haifeng        海峰笔画：简化码表 stroke-haifeng5，Fcitx 5 用
+#   ibus-table-stroke-haifeng-plus     海峰十画：全息码表 stroke-haifeng10，IBus 用
+#   fcitx5-table-stroke-haifeng-plus   海峰十画：全息码表 stroke-haifeng10，Fcitx 5 用
 # 前两个是常规的包，后两个单独提供。发行版里没有同名的文件，不用改名挪开，也不取代别的包。
 #
 # 码表由 tools/export_linux.py 从全表现生成，不进仓库。
@@ -68,8 +68,8 @@ fcitx_tree() {  # $1 包名 $2 码表名
 }
 ibus_tree ibus-table-stroke-haifeng stroke-haifeng5
 fcitx_tree fcitx5-table-stroke-haifeng stroke-haifeng5
-ibus_tree ibus-table-stroke-haifeng10 stroke-haifeng10
-fcitx_tree fcitx5-table-stroke-haifeng10 stroke-haifeng10
+ibus_tree ibus-table-stroke-haifeng-plus stroke-haifeng10
+fcitx_tree fcitx5-table-stroke-haifeng-plus stroke-haifeng10
 
 ABOUT=" Type a character by its strokes in writing order. The table covers all
  102,379 Han characters, radicals and strokes of Unicode 18.0, single
@@ -106,8 +106,8 @@ EOF
 IBUS_DEP="ibus-table (>= 1.16)"
 deb ibus-table-stroke-haifeng "$IBUS_DEP" "Haifeng Stroke input method (five stroke classes) for IBus" "$ABOUT5"
 deb fcitx5-table-stroke-haifeng "fcitx5-table" "Haifeng Stroke input method (five stroke classes) for Fcitx 5" "$ABOUT5"
-deb ibus-table-stroke-haifeng10 "$IBUS_DEP" "Haifeng Stroke 10 input method (crossing strokes marked) for IBus" "$ABOUT10"
-deb fcitx5-table-stroke-haifeng10 "fcitx5-table" "Haifeng Stroke 10 input method (crossing strokes marked) for Fcitx 5" "$ABOUT10"
+deb ibus-table-stroke-haifeng-plus "$IBUS_DEP" "Haifeng Stroke Plus input method (crossing strokes marked) for IBus" "$ABOUT10"
+deb fcitx5-table-stroke-haifeng-plus "fcitx5-table" "Haifeng Stroke Plus input method (crossing strokes marked) for Fcitx 5" "$ABOUT10"
 
 # ---- rpm
 rpm_pkg() {  # $1 包名 $2 依赖 $3 简介 $4 说明
@@ -138,8 +138,8 @@ EOF
 if command -v rpmbuild >/dev/null; then
   rpm_pkg ibus-table-stroke-haifeng "ibus-table >= 1.16" "Haifeng Stroke input method (five stroke classes) for IBus" "$ABOUT5"
   rpm_pkg fcitx5-table-stroke-haifeng "fcitx5-chinese-addons" "Haifeng Stroke input method (five stroke classes) for Fcitx 5" "$ABOUT5"
-  rpm_pkg ibus-table-stroke-haifeng10 "ibus-table >= 1.16" "Haifeng Stroke 10 input method (crossing strokes marked) for IBus" "$ABOUT10"
-  rpm_pkg fcitx5-table-stroke-haifeng10 "fcitx5-chinese-addons" "Haifeng Stroke 10 input method (crossing strokes marked) for Fcitx 5" "$ABOUT10"
+  rpm_pkg ibus-table-stroke-haifeng-plus "ibus-table >= 1.16" "Haifeng Stroke Plus input method (crossing strokes marked) for IBus" "$ABOUT10"
+  rpm_pkg fcitx5-table-stroke-haifeng-plus "fcitx5-chinese-addons" "Haifeng Stroke Plus input method (crossing strokes marked) for Fcitx 5" "$ABOUT10"
 else
   echo "未找到 rpmbuild，跳过 rpm 包" >&2
 fi

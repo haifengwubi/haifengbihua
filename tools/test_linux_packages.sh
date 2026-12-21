@@ -17,8 +17,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T=/usr/share/ibus-table/tables
 I=/usr/share/ibus-table/icons
 F=/usr/share/fcitx5
-IBUS_PKGS="ibus-table-stroke-haifeng ibus-table-stroke-haifeng10"
-FCITX_PKGS="fcitx5-table-stroke-haifeng fcitx5-table-stroke-haifeng10"
+IBUS_PKGS="ibus-table-stroke-haifeng ibus-table-stroke-haifeng-plus"
+FCITX_PKGS="fcitx5-table-stroke-haifeng fcitx5-table-stroke-haifeng-plus"
 . /etc/os-release
 echo "== $PRETTY_NAME"
 
@@ -94,11 +94,11 @@ test_ibus() {
   done
   ok "码表、图标、软件信息齐全"
   local want got
-  want="table:stroke-haifeng10 StrokeHaifeng10 十 $I/stroke-haifeng10.svg
-table:stroke-haifeng5 StrokeHaifeng5 笔 $I/stroke-haifeng5.svg"
+  want="table:stroke-haifeng10 Haifeng Stroke Plus 十 $I/stroke-haifeng10.svg
+table:stroke-haifeng5 Haifeng Stroke 笔 $I/stroke-haifeng5.svg"
   got=$(engines)
   [ "$got" = "$want" ] || fail "ibus-table 列出的是：$got"
-  ok "ibus-table 列出两个输入法，显示名、状态栏符号（笔、画）、图标路径正确"
+  ok "ibus-table 列出两个输入法，显示名、状态栏符号（笔、十）、图标路径正确"
   python3 - "$T" "$SRC/ibus" <<'PY'
 import os, shutil, sqlite3, sys, tempfile
 from pathlib import Path

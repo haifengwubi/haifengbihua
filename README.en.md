@@ -88,8 +88,6 @@ The table has properties that anyone can check; see section 12 of the specificat
 
 The six-digit code (the first five strokes plus the last one) is the signature of Haifeng Stroke and a shortcut in typing: type the strokes in writing order and pick the character as soon as it appears; for a character of more than six strokes you may also type just the first five strokes and the last one. Typing the 3,500 Level 1 characters of the Table of General Standard Chinese Characters, weighted by frequency, the wanted character is the first candidate 92.2% of the time and among the first three 98.9% of the time (84.7% and 97.0% with the simplified code).
 
-**Coming later**: standalone Haifeng Stroke programs for Windows and macOS are in the works.
-
 ## Installation
 
 On Linux, Haifeng Stroke comes as two tables for IBus and Fcitx 5, on the [GitHub releases page](https://github.com/haifengwubi/haifengbihua/releases):

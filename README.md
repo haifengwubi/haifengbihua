@@ -100,8 +100,6 @@ U+5316	化	3280	3235,3215
 
 打一级字 3,500 个，按字频加权，要打的字排在第一位的有 92.2%，排在前三位的有 98.9%；只分五类时是 84.7% 和 97.0%。详见规范第十三节。
 
-**预告**：Windows、macOS 上的海峰笔画输入法是单独的程序，正在制作。
-
 ## 安装
 
 Linux 上用 IBus、Fcitx 5 的两张码表，在 [GitHub 发布页](https://github.com/haifengwubi/haifengbihua/releases) 下载：

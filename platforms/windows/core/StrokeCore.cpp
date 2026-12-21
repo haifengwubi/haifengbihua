@@ -92,13 +92,36 @@ std::u32string FromUtf16(const std::u16string &s)
 
 // ---------------------------------------------------------------- 码表
 
+// 一个 UTF-8 字符（码表的“字”一栏）；不是恰好一个完整字符时返回 0。
+static char32_t DecodeOne(const char *p, size_t len)
+{
+    if (len == 0) return 0;
+    unsigned char c = static_cast<unsigned char>(p[0]);
+    size_t need = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
+    if (need == 0 || need != len) return 0;
+    char32_t cp = need == 1 ? c : need == 2 ? (c & 0x1F) : need == 3 ? (c & 0x0F) : (c & 0x07);
+    for (size_t k = 1; k < need; ++k) {
+        unsigned char d = static_cast<unsigned char>(p[k]);
+        if ((d & 0xC0) != 0x80) return 0;
+        cp = (cp << 6) | (d & 0x3F);
+    }
+    return cp;
+}
+
 bool StrokeTable::Load(const std::string &bytes)
 {
     std::vector<int32_t> starts, chars, ranks;
     std::vector<uint8_t> lens, kinds;
     std::string code;
     starts.reserve(230000);
+    chars.reserve(230000);
+    ranks.reserve(230000);
+    lens.reserve(230000);
+    kinds.reserve(230000);
     code.reserve(3000000);
+    _indexOf.reserve(110000);
+    _scalars.reserve(110000);
+    _late.reserve(110000);
     const size_t n = bytes.size();
     size_t i = 0;
     while (i < n) {
@@ -108,16 +131,20 @@ bool StrokeTable::Load(const std::string &bytes)
             continue;
         }
         if (bytes[i] == '\n' || bytes[i] == '\r') { ++i; continue; }
-        // 码
+        // 码：只能是数字 0–9
         size_t codeFrom = i;
-        while (i < n && bytes[i] != '\t') ++i;
-        size_t codeLen = i - codeFrom;
+        bool digits = true;
+        while (i < n && bytes[i] != '\t' && bytes[i] != '\n') {
+            if (bytes[i] < '0' || bytes[i] > '9') digits = false;
+            ++i;
+        }
+        size_t codeLen = digits ? i - codeFrom : 0;
+        if (i >= n || bytes[i] == '\n') { ++i; continue; }   // 没有第二栏的行不要
         ++i;
         // 字（UTF-8，一个字符）
         size_t charFrom = i;
         while (i < n && bytes[i] != '\t') ++i;
-        std::u32string ch = FromUtf8(bytes.substr(charFrom, i - charFrom));
-        char32_t scalar = ch.empty() ? 0 : ch[0];
+        char32_t scalar = DecodeOne(bytes.data() + charFrom, i - charFrom);
         ++i;
         // 名次、种类、类别
         int fields[3] = {0, 0, 0};
@@ -150,11 +177,22 @@ bool StrokeTable::Load(const std::string &bytes)
     _lineCount = starts.size();
     if (_lineCount == 0) return false;
 
-    // 按（码，名次，码位）排序
+    // 按（码，名次，码位）排序。码的前 16 位先压成一个 64 位的数（每位 4 比特，1 至 10，不足补 0），
+    // 绝大多数比较一次就分出先后；前 16 位相同的再逐位比。
     std::vector<int32_t> order(starts.size());
     std::iota(order.begin(), order.end(), 0);
     const char *buf = code.data();
+    std::vector<uint64_t> keys(starts.size());
+    for (size_t r = 0; r < starts.size(); ++r) {
+        uint64_t k = 0;
+        for (int p = 0; p < 16; ++p) {
+            uint64_t v = p < lens[r] ? static_cast<uint64_t>(buf[starts[r] + p] - '0' + 1) : 0;
+            k = (k << 4) | v;
+        }
+        keys[r] = k;
+    }
     std::sort(order.begin(), order.end(), [&](int32_t a, int32_t b) {
+        if (keys[a] != keys[b]) return keys[a] < keys[b];
         int sa = starts[a], sb = starts[b], la = lens[a], lb = lens[b];
         int m = std::min(la, lb);
         for (int k = 0; k < m; ++k) {
@@ -505,6 +543,55 @@ EngineOutcome StrokeEngine::Handle(const EngineKey &key)
     }
 }
 
+bool StrokeEngine::Eats(const EngineKey &key) const
+{
+    // 与 Handle 逐条对应：Handle 返回 handled 为真或者带着要上屏的字，这里就返回真
+    bool composing = Composing();
+    switch (key.kind) {
+    case KeyKind::Letter:
+        if (config.layout == KeyLayout::Letters && LetterUnit(key.ch)) return true;   // 笔画键：没有候选时也收下，不再收这一笔
+        return composing;
+    case KeyKind::Digit:
+        return config.layout == KeyLayout::Digits || composing;
+    case KeyKind::ShiftDigit:
+        if (config.layout == KeyLayout::Digits && composing) return true;
+        return SymbolEats(key.ch, _afterDigit);
+    case KeyKind::KeypadDigit:
+        return true;
+    case KeyKind::Minus:
+        return composing || SymbolEats(U'-', _afterDigit);
+    case KeyKind::Equal:
+        return composing || SymbolEats(U'=', _afterDigit);
+    case KeyKind::Symbol:
+        return SymbolEats(key.ch, _afterDigit);
+    case KeyKind::Upper:
+    case KeyKind::KeypadPlus: case KeyKind::KeypadMinus: case KeyKind::KeypadEnter:
+    case KeyKind::Space: case KeyKind::Return: case KeyKind::Escape: case KeyKind::Backspace:
+    case KeyKind::Left: case KeyKind::Right: case KeyKind::Up: case KeyKind::Down:
+    case KeyKind::PageUp: case KeyKind::PageDown:
+    case KeyKind::Other:
+    default:
+        return composing;
+    }
+}
+
+void StrokeEngine::NotePassed(const EngineKey &key)
+{
+    _afterDigit = key.kind == KeyKind::Digit && config.layout == KeyLayout::Letters && !Composing();
+}
+
+EngineOutcome StrokeEngine::Choose(int index)
+{
+    if (!Composing()) return EngineOutcome{false, U""};
+    return Select(index + 1);
+}
+
+EngineOutcome StrokeEngine::PageBy(int delta)
+{
+    if (!Composing()) return EngineOutcome{false, U""};
+    return Turn(delta);
+}
+
 std::u32string StrokeEngine::EndComposition(bool keepLetters)
 {
     if (!Composing()) return U"";
@@ -608,8 +695,28 @@ EngineOutcome StrokeEngine::SymbolKey(char32_t ch, bool afterDigit)
     return EngineOutcome{false, before};
 }
 
+bool StrokeEngine::SymbolEats(char32_t ch, bool afterDigit) const
+{
+    if (Composing()) return true;   // 先上屏高亮的候选
+    return !config.halfWidthPunctuation && HasChinesePunctuation(ch, afterDigit);
+}
+
+bool StrokeEngine::HasChinesePunctuation(char32_t ch, bool afterDigit)
+{
+    switch (ch) {
+    case U',': case U'.': case U':':
+        return !afterDigit;
+    case U';': case U'?': case U'!': case U'\\': case U'(': case U')': case U'[': case U']': case U'{': case U'}':
+    case U'<': case U'>': case U'^': case U'_': case U'$': case U'~': case U'`': case U'"': case U'\'':
+        return true;
+    default:
+        return false;
+    }
+}
+
 bool StrokeEngine::ChinesePunctuation(char32_t ch, bool afterDigit, std::u32string *mark)
 {
+    if (!HasChinesePunctuation(ch, afterDigit)) return false;
     switch (ch) {
     case U',': if (afterDigit) return false; *mark = U"，"; return true;
     case U'.': if (afterDigit) return false; *mark = U"。"; return true;

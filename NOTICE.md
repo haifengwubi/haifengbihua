@@ -98,6 +98,10 @@ authorization of the copyright holder.
 
 两个大语言模型参与了编制：Claude（Anthropic）负责流水线、交叉的几何判定、校验和规范的起草；ChatGPT（OpenAI）负责对着规范和字形图独立编码、核对各地区字形、复核分歧。编码规则由作者设计，疑难字的裁定和定稿由作者作出。
 
+## 程序代码
+
+Windows 版输入法的外壳（`platforms/windows/tsf/`）照搬海峰五笔的 Windows 版，底子是微软官方示例库 Windows-classic-samples 里的 SampleIME，以 MIT 许可发布，许可文件随代码放在 `platforms/windows/tsf/LICENSE-SampleIME.txt`，安装程序也一并装上。
+
 ## 致谢
 
 - 徐孟罗、唐捺之、谢振斌三位，以及当年参与整理码表的《五笔爱好者》论坛网友和深圳大学的同学。

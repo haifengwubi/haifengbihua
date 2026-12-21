@@ -183,6 +183,14 @@ public:
     std::vector<std::pair<std::u32string, bool>> AllCandidates() const;
 
     EngineOutcome Handle(const EngineKey &key);
+    // 这个键收不收：Handle 会返回 handled 为真，或者要先上屏候选。不改变任何状态。
+    // Windows 的文本服务先问 OnTestKeyDown（只问不做），收的键再交给 OnKeyDown（这时才调 Handle）。
+    bool Eats(const EngineKey &key) const;
+    // 没收的键直接给了程序，Handle 没有经手：照 Handle 的规矩记下它是不是数字（数字后的句号、逗号、冒号保持英文）。
+    void NotePassed(const EngineKey &key);
+    // 用鼠标点了本页第 index 个候选（从 0 起）；点了翻页的箭头。
+    EngineOutcome Choose(int index);
+    EngineOutcome PageBy(int delta);
     // 不打了：中英文切换时按设置把已打的键作为字母交出去，或者清掉；返回要上屏的字母。
     std::u32string EndComposition(bool keepLetters);
     // 清掉已经打的码，什么也不上屏（组合键、切换程序、点了别处时）。
@@ -200,6 +208,8 @@ private:
     EngineOutcome CommitAt(size_t index);
     void Reset();
     EngineOutcome SymbolKey(char32_t ch, bool afterDigit);
+    bool SymbolEats(char32_t ch, bool afterDigit) const;
+    static bool HasChinesePunctuation(char32_t ch, bool afterDigit);
     bool ChinesePunctuation(char32_t ch, bool afterDigit, std::u32string *mark);
 
     StrokeTables &_tables;

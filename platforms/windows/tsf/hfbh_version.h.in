@@ -1,0 +1,4 @@
+// 由 CMake 根据仓库根目录《全汉字笔画码表》第一行的版本号生成
+#pragma once
+#define HFBH_VERSION_COMMA @HFBH_VERSION_COMMA@
+#define HFBH_VERSION_STR "@HFBH_VERSION@"

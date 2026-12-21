@@ -10,6 +10,10 @@
 #include <fstream>
 #include <sstream>
 
+#ifdef _WIN32
+extern "C" __declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int codePage);
+#endif
+
 using namespace hfbh;
 
 static bool g_failed = false;
@@ -79,6 +83,9 @@ static std::vector<EngineKey> Keys(const std::string &script)
 
 int main(int argc, char **argv)
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(65001);   // 输出是 UTF-8
+#endif
     if (argc < 3) {
         std::fprintf(stderr, "用法：hfbh-coretest <码表目录> <lookup_cases.tsv>\n");
         return 2;
@@ -370,6 +377,74 @@ int main(int argc, char **argv)
     {
         auto e = nine(StrokeSystem::Simplified, "t g n y");
         Check(allText(e) == "长 迄 𢖴 𨑞 𱝾 𲈤 ⻓" && Join(texts(e)) == "长 迄 𢖴 𨑞 𱝾 𲈤 ⻓", "每页 9 个，简化码 T G N Y：候选 " + allText(e) + "，都在第一页");
+    }
+
+    // Windows 的文本服务先问 OnTestKeyDown（Eats，只问不做），收的键才交给 Handle：两边对每个键的回答要一致。
+    // 各种状态（没在打码、刚打完数字、打码中、翻到第二页、移过高亮、开着引号）下把所有的键逐个试一遍。
+    {
+        static const char32_t shifted[10] = {U')', U'!', U'@', U'#', U'$', U'%', U'^', U'&', U'*', U'('};
+        std::vector<EngineKey> keys;
+        for (char32_t c = U'a'; c <= U'z'; ++c) keys.push_back(EngineKey{KeyKind::Letter, c, 0});
+        for (char32_t c = U'A'; c <= U'Z'; ++c) keys.push_back(EngineKey{KeyKind::Upper, c, 0});
+        for (int d = 0; d < 10; ++d) {
+            keys.push_back(EngineKey{KeyKind::Digit, static_cast<char32_t>(U'0' + d), d});
+            keys.push_back(EngineKey{KeyKind::ShiftDigit, shifted[d], d});
+            keys.push_back(EngineKey{KeyKind::KeypadDigit, static_cast<char32_t>(U'0' + d), d});
+        }
+        for (KeyKind k : {KeyKind::KeypadPlus, KeyKind::KeypadMinus, KeyKind::KeypadEnter, KeyKind::Space, KeyKind::Return,
+                          KeyKind::Escape, KeyKind::Backspace, KeyKind::Left, KeyKind::Right, KeyKind::Up, KeyKind::Down,
+                          KeyKind::PageUp, KeyKind::PageDown, KeyKind::Minus, KeyKind::Equal, KeyKind::Other})
+            keys.push_back(EngineKey{k, 0, 0});
+        for (char32_t c = 0x21; c <= 0x7E; ++c) {
+            bool alnum = (c >= U'0' && c <= U'9') || (c >= U'a' && c <= U'z') || (c >= U'A' && c <= U'Z');
+            if (!alnum) keys.push_back(EngineKey{KeyKind::Symbol, c, 0});
+        }
+        const EngineKey g{KeyKind::Letter, U'g', 0}, h{KeyKind::Letter, U'h', 0}, n{KeyKind::Letter, U'n', 0};
+        const EngineKey k1{KeyKind::KeypadDigit, U'1', 1}, k2{KeyKind::KeypadDigit, U'2', 2};
+        const EngineKey five{KeyKind::Digit, U'5', 5}, quote{KeyKind::Symbol, U'"', 0};
+        const EngineKey pageDown{KeyKind::PageDown, 0, 0}, down{KeyKind::Down, 0, 0};
+        const std::vector<std::vector<EngineKey>> states = {
+            {}, {five}, {g}, {h, n}, {k1, k2}, {k1, pageDown}, {k2, down, down}, {quote}, {five, g},
+        };
+        int tried = 0, bad = 0;
+        for (KeyLayout layout : {KeyLayout::Letters, KeyLayout::Digits})
+            for (StrokeSystem system : {StrokeSystem::Simplified, StrokeSystem::Holographic})
+                for (bool half : {false, true})
+                    for (const auto &state : states) {
+                        auto e = engine(system, layout);
+                        e.config.halfWidthPunctuation = half;
+                        for (const EngineKey &k : state) e.Handle(k);
+                        for (const EngineKey &k : keys) {
+                            StrokeEngine ask(e), act(e);
+                            bool eats = ask.Eats(k);
+                            EngineOutcome o = act.Handle(k);
+                            bool took = o.handled || !o.commit.empty();
+                            ++tried;
+                            if (eats != took && ++bad <= 5)
+                                std::printf("  不一致：键 %d 字 U+%04X，Eats %d，Handle %d\n", static_cast<int>(k.kind), static_cast<unsigned>(k.ch), eats, took);
+                        }
+                    }
+        Check(tried > 9000 && bad == 0, "OnTestKeyDown 与 OnKeyDown 的回答一致：试了 " + std::to_string(tried) + " 次，不一致 " + std::to_string(bad) + " 次");
+    }
+    {
+        // 没收的数字直接给了程序（Handle 没经手）：NotePassed 记下，接着的句号保持英文；再下一个句号出中文
+        auto e = engine(StrokeSystem::Simplified);
+        const EngineKey five{KeyKind::Digit, U'5', 5}, dot{KeyKind::Symbol, U'.', 0};
+        bool digitPasses = !e.Eats(five);
+        e.NotePassed(five);
+        bool dotPasses = !e.Eats(dot);
+        e.NotePassed(dot);
+        EngineOutcome o = e.Handle(dot);
+        Check(digitPasses && dotPasses && U8(o.commit) == "。", "数字后的句号保持英文：数字、句号都交给程序，再按句号出“" + U8(o.commit) + "”");
+    }
+    {
+        // 候选窗上点翻页箭头、点候选
+        auto e = engine(StrokeSystem::Holographic);
+        type(e, "f j");
+        e.PageBy(1);
+        int page = e.Page();
+        EngineOutcome o = e.Choose(0);
+        Check(page == 1 && U8(o.commit) == "⼗" && !e.Composing(), "点翻页箭头到第 " + std::to_string(page + 1) + " 页，点第一个候选上屏“" + U8(o.commit) + "”");
     }
 
     tables.ApplyUse({});

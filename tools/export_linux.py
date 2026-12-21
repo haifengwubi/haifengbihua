@@ -56,10 +56,10 @@ HOMEPAGE = 'https://github.com/haifengwubi/haifengbihua'
 # 输入法的标识，一经发布永不改动：改了，用户升级后会多出一个输入法，调过的词序和设置也会丢。
 TABLES = {
     '5': {'name': 'stroke-haifeng5', 'uuid': '3c033a55-97bd-4267-ad0c-8754d91d28ed', 'keys': 'ghtyn',
-          'code': '简化码', 'label': 'Haifeng Stroke',
+          'code': '简化码', 'label': 'Haifeng Stroke 5',
           'cname': '海峰笔画', 'tname': '海峰筆畫', 'symbol': '笔'},
     '10': {'name': 'stroke-haifeng10', 'uuid': '6c57c214-bc92-4151-a880-3017ff02948f', 'keys': KEYS,
-           'code': '全息码', 'label': 'Haifeng Stroke Plus',
+           'code': '全息码', 'label': 'Haifeng Stroke 10',
            'cname': '海峰十画', 'tname': '海峰十畫', 'symbol': '十'},
 }
 

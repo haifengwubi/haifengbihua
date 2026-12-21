@@ -100,14 +100,14 @@ Downloads are on the [GitHub releases page](https://github.com/haifengwubi/haife
 
 On Windows and macOS there is a single input method, “海峰笔画”; its settings choose between five stroke classes (the simplified code, the default) and ten (the holographic code). Both can be installed alongside Haifeng Wubi.
 
-**Linux**: two tables, each an input method of its own. “Haifeng Stroke” (海峰笔画) uses the simplified code; “Haifeng Stroke Plus” (海峰十画) uses the holographic code:
+**Linux**: two tables, each an input method of its own. “Haifeng Stroke 5” (海峰笔画) uses the simplified code; “Haifeng Stroke 10” (海峰十画) uses the holographic code:
 
-| Framework | Haifeng Stroke | Haifeng Stroke Plus |
+| Framework | Haifeng Stroke 5 | Haifeng Stroke 10 |
 | --- | --- | --- |
-| IBus (GNOME and others) | `ibus-table-stroke-haifeng` | `ibus-table-stroke-haifeng-plus` |
-| Fcitx 5 (KDE and others) | `fcitx5-table-stroke-haifeng` | `fcitx5-table-stroke-haifeng-plus` |
+| IBus (GNOME and others) | `ibus-table-stroke-haifeng5` | `ibus-table-stroke-haifeng10` |
+| Fcitx 5 (KDE and others) | `fcitx5-table-stroke-haifeng5` | `fcitx5-table-stroke-haifeng10` |
 
-Each comes as a deb and an rpm. After installing, add “Haifeng Stroke” or “Haifeng Stroke Plus” in the input method settings. Type the strokes in writing order with g h t y n (horizontal, vertical, left-falling, dot, turning); Haifeng Stroke Plus also uses f j r u b for strokes that cross another. If you mistype and there is no candidate, press Backspace, not Space. Installation commands and usage are in [platforms/linux/README.md](platforms/linux/README.md) (Chinese).
+Each comes as a deb and an rpm. After installing, add “Haifeng Stroke 5” or “Haifeng Stroke 10” in the input method settings. Type the strokes in writing order with g h t y n (horizontal, vertical, left-falling, dot, turning); Haifeng Stroke 10 also uses f j r u b for strokes that cross another. If you mistype and there is no candidate, press Backspace, not Space. Installation commands and usage are in [platforms/linux/README.md](platforms/linux/README.md) (Chinese).
 
 ## History
 

@@ -107,7 +107,7 @@ Using five further digits for crossing strokes has precedents in the patent lite
 
 ## How it was compiled
 
-Two independent encodings were compared character by character, and disagreements were settled against the code chart glyphs. Two large language models took part: Claude (Anthropic) ran the pipeline, the geometric crossing test and the verification, and drafted the specification; ChatGPT (OpenAI) encoded characters independently from the standards and the code charts and checked the regional glyph forms. The coding rules were designed by the author, who also ruled on the difficult cases and approved the final table.
+Two independent encodings, made with the help of large language models, were compared character by character, and disagreements were settled against the code chart glyphs. The coding rules were designed by the author, who also ruled on the difficult cases and approved the final table. See section 16 of the specification.
 
 ## Citation
 

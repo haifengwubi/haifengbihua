@@ -1,8 +1,9 @@
 name: 发布
 
-# 推送形如 v1.0 的标签时运行，也可以在 Actions 页面手动运行（版本号取自码表第一行，标签随发布建立）。
-# 核对版本号，重新生成简化版并比对，然后建立 GitHub Release。
-# 发布页的文件名用英文，内容与仓库里对应的文件逐字节相同。
+# 推送形如 v1.1 的标签时运行，也可以在 Actions 页面手动运行（版本号取自码表第一行，标签随发布建立）。
+# 先核对版本号，重新生成简化版并比对；再编 Linux 安装包，在各发行版的容器里实测（.github/workflows/linux.yml）；
+# 都通过以后建立 GitHub Release：全表、简化版、规范和八个 Linux 安装包，连同全部文件的 SHA-256 校验值。
+# 发布页的文件名用英文；全表、简化版、规范与仓库里对应的文件逐字节相同。
 on:
   push:
     tags: ['v*']
@@ -12,12 +13,15 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
       - name: 核对版本号和码表
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -29,7 +33,6 @@ jobs:
           elif gh release view "v$ver" >/dev/null 2>&1; then
             echo "v$ver 已经发布过" >&2; exit 1
           fi
-          echo "TAG=v$ver" >> "$GITHUB_ENV"
           for f in 全汉字笔画码表.txt 全汉字笔画码表_简化版.txt; do
             [ "$(head -n1 "$f")" = "# 全汉字笔画码表 $ver" ] || { echo "$f 的版本与 $ver 不一致" >&2; exit 1; }
           done
@@ -37,6 +40,25 @@ jobs:
           grep -q "^## $ver（" CHANGELOG.md || { echo "CHANGELOG.md 里没有 $ver 一节" >&2; exit 1; }
           python3 -I tools/make_bihua_simple.py 全汉字笔画码表.txt "$RUNNER_TEMP/simple.txt"
           cmp "$RUNNER_TEMP/simple.txt" 全汉字笔画码表_简化版.txt
+          echo "tag=v$ver" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: check
+    uses: ./.github/workflows/linux.yml
+
+  release:
+    needs: [check, linux]
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取回 Linux 安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: HaifengBihua-Linux
+          path: build/linux
 
       - name: 准备发布文件
         run: |
@@ -45,6 +67,13 @@ jobs:
           cp 全汉字笔画码表.txt build/release/stroke-haifeng10.txt
           cp 全汉字笔画码表_简化版.txt build/release/stroke-haifeng5.txt
           cp 海峰笔画编码规范.txt build/release/haifengbihua-spec.txt
+          for p in ibus-table-stroke-haifeng ibus-table-stroke-haifeng10 fcitx5-table-stroke-haifeng fcitx5-table-stroke-haifeng10; do
+            for ext in deb rpm; do
+              cp "build/linux/$p.$ext" build/release/
+            done
+            v=$(dpkg-deb -f "build/release/$p.deb" Version)
+            [ "$v" = "${TAG#v}" ] || { echo "$p.deb 的版本 $v 与 $TAG 不一致" >&2; exit 1; }
+          done
           cd build/release
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -63,8 +92,15 @@ jobs:
           print('| `stroke-haifeng10.txt` | 全汉字笔画码表.txt：全表，全息码 |')
           print('| `stroke-haifeng5.txt` | 全汉字笔画码表_简化版.txt：简化版 |')
           print('| `haifengbihua-spec.txt` | 海峰笔画编码规范.txt |')
+          print('| `ibus-table-stroke-haifeng.deb`、`.rpm` | Linux，IBus：简化码 |')
+          print('| `ibus-table-stroke-haifeng10.deb`、`.rpm` | Linux，IBus：全息码 |')
+          print('| `fcitx5-table-stroke-haifeng.deb`、`.rpm` | Linux，Fcitx 5：简化码 |')
+          print('| `fcitx5-table-stroke-haifeng10.deb`、`.rpm` | Linux，Fcitx 5：全息码 |')
           print()
-          print('各文件的内容与仓库里对应的文件逐字节相同，SHA-256 校验值见 SHA256SUMS.txt。')
+          print('全表、简化版、规范与仓库里对应的文件逐字节相同。Linux 安装包的装法和用法见 '
+                '[platforms/linux/README.md](https://github.com/haifengwubi/haifengbihua/blob/%s/platforms/linux/README.md)。'
+                % os.environ['TAG'])
+          print('各文件的 SHA-256 校验值见 SHA256SUMS.txt。')
           PY
           cat build/notes.md
 

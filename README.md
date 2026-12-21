@@ -40,6 +40,10 @@
 | `全汉字笔画码表_简化版.txt` | 简化码，由全表生成。容错码 13,326 个 |
 | `海峰笔画编码规范.txt` | 规则、依据、编制过程 |
 | `tools/make_bihua_simple.py` | 由全表生成简化版 |
+| `tools/export_linux.py` | 由全表生成 ibus-table、Fcitx 5 用的输入法码表 `stroke-haifeng5`（简化码）和 `stroke-haifeng10`（全息码）。只有单字 |
+| `tools/char_order.txt` | 输入法码表排候选先后用的单字次序表，由 `tools/make_char_order.py` 生成，来源见 NOTICE.md |
+| `tools/lookup_ref.py` | 输入法查码的参考实现；生成程序用码表和检验用例 |
+| `tests/lookup_cases.tsv` | 查码的检验用例 |
 | `NOTICE.md` | 来源与致谢 |
 | `CITATION.cff` | 引用信息 |
 | `CHANGELOG.md` | 更新记录 |

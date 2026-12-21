@@ -1,6 +1,6 @@
 name: 校验
 
-# 每次推送和拉取请求都核对码表格式，并由全表重新生成简化版、与仓库里的比对。
+# 每次推送和拉取请求都核对码表格式，由全表重新生成简化版、与仓库里的比对，并重新生成输入法码表和检验用例。
 on:
   push:
     branches: [main]
@@ -43,3 +43,8 @@ jobs:
           PY
           python3 -I tools/make_bihua_simple.py 全汉字笔画码表.txt "$RUNNER_TEMP/simple.txt"
           cmp "$RUNNER_TEMP/simple.txt" 全汉字笔画码表_简化版.txt && echo '简化版与由全表生成的结果逐字节相同'
+      - name: 核对输入法码表的导出和检验用例
+        run: |
+          python3 -I tools/export_linux.py --out "$RUNNER_TEMP/linux"
+          python3 -I tools/lookup_ref.py cases "$RUNNER_TEMP/lookup_cases.tsv"
+          cmp "$RUNNER_TEMP/lookup_cases.tsv" tests/lookup_cases.tsv && echo '检验用例与由参考实现生成的结果逐字节相同'

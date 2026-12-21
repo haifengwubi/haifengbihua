@@ -32,7 +32,61 @@
 
 animCJK 和 Make Me a Hanzi 的图形数据出自文鼎科技以 Arphic Public License 公开的字体。
 
-另有两份数据只用来测量取码指标，没有进码表：Jun Da 的现代汉语字频表（取自 npm 包 hanzi 4.1.2 所附的副本），《通用规范汉字表》的分级字表（即上表的 shengdoushi 仓库）。
+另有两份数据只用来测量取码指标，没有进码表，也没有用来给输入法码表排候选的先后：Jun Da 的现代汉语字频表（取自 npm 包 hanzi 4.1.2 所附的副本），《通用规范汉字表》的分级字表（即上表的 shengdoushi 仓库）。
+
+## 输入法码表排候选先后用的数据
+
+`tools/export_linux.py` 生成输入法码表时，候选的先后取自 `tools/char_order.txt`。这是一份单字的次序表，每行一个字，没有词，也没有频度数字；各字的码与它无关。它由 `tools/make_char_order.py` 从 Unihan 数据库（Unicode 18.0）的三个字段生成，没有用别的数据：
+
+| 字段 | 内容 | 用途 |
+| --- | --- | --- |
+| kHanyuPinlu | 《现代汉语频率词典》（北京语言学院语言教学研究所编，1986 年）里 3,799 字各读音的频度 | 有频度的字按频度定先后 |
+| kTGH | 《通用规范汉字表》（2013 年）8,105 字各自的序号 | 规范字排在前面；没有频度的规范字按序号接在后面，一级字在前 |
+| kTGHZ2013 | 《通用规范汉字字典》（商务印书馆，2013 年）里这 8,105 字的读音 | 订正频度：同一笔频度记在两个字上的，只算给字典里有这个音的字 |
+
+Unihan 数据库以 Unicode License V3（SPDX 标识 Unicode-3.0）发布，许可声明如下：
+
+```
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+```
 
 ## 作者的旧表
 

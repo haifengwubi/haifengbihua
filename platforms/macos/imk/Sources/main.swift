@@ -314,7 +314,10 @@ func selftest(_ casesPath: String?) -> Int32 {
     // 提示的写法（规格第五节第 3 条）：六码在末笔前加省略号
     e = engine(.holographic)
     _ = type(e, "h")
-    func hintOf(_ e: StrokeEngine, _ ch: String) -> String { e.pageItems.first { $0.text == ch }?.hintText ?? "（不在本页）" }
+    func hintOf(_ e: StrokeEngine, _ ch: String) -> String {          // 在各页里找这个候选
+        for p in 0..<e.pageCount { if let it = e.items(onPage: p).first(where: { $0.text == ch }) { return it.hintText } }
+        return "（不在候选里）"
+    }
     check(hintOf(e, "上") == "一一" && hintOf(e, "是") == "乙一一一…丶",
           "全息码 H：“上”旁边写“\(hintOf(e, "上"))”，“是”旁边写“\(hintOf(e, "是"))”")
     e = engine(.holographic)

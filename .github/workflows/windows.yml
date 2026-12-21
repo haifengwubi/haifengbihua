@@ -140,15 +140,16 @@ jobs:
           # Inno Setup 固定用 6.7.1：运行环境自带的版本变了，也装回这一版
           choco install innosetup --version=6.7.1 --allow-downgrade -y --no-progress
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          $iv = (Get-Item $iscc).VersionInfo.ProductVersion
-          Write-Host "Inno Setup $iv"
-          if (-not $iv.StartsWith('6.7.1')) { Write-Host "Inno Setup 不是 6.7.1"; exit 1 }
           $first = Get-Content -Encoding UTF8 '全汉字笔画码表.txt' -TotalCount 1
           if ($first -notmatch '^# 全汉字笔画码表 (\d+\.\d+(\.\d+)?)$') { Write-Host "取不到版本号：$first"; exit 1 }
           $version = $Matches[1]
           Write-Host "版本 $version"
-          & $iscc "/DAppVersion=$version" platforms\windows\installer.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $out = & $iscc "/DAppVersion=$version" platforms\windows\installer.iss 2>&1
+          $code = $LASTEXITCODE
+          $out | ForEach-Object { Write-Host $_ }
+          if ($code -ne 0) { exit $code }
+          # ISCC.exe 不带版本信息，以编译时报出的引擎版本为准
+          if (-not ($out | Select-String -SimpleMatch 'Compiler engine version: Inno Setup 6.7.1')) { Write-Host "Inno Setup 不是 6.7.1"; exit 1 }
           Get-Item build\windows\HaifengBihua-Setup.exe
 
       - uses: actions/upload-artifact@v4

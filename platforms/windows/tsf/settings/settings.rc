@@ -1,0 +1,93 @@
+// 海峰笔画设置程序的资源
+#pragma code_page(65001)
+
+#include <winres.h>
+#include "settings_resource.h"
+#include "hfbh_version.h"
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+IDI_APP ICON "..\\image\\hb.ico"
+
+IDD_PAGE_APPEARANCE DIALOGEX 0, 0, 252, 252
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "外观"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    GROUPBOX        "候选窗口", IDC_STATIC, 7, 7, 238, 114
+    LTEXT           "排列方向：", IDC_STATIC, 18, 24, 72, 10
+    COMBOBOX        IDC_ORIENTATION, 94, 22, 140, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "字体：", IDC_STATIC, 18, 43, 72, 10
+    COMBOBOX        IDC_FONT, 94, 41, 140, 220, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "字号：", IDC_STATIC, 18, 62, 72, 10
+    COMBOBOX        IDC_FONTSIZE, 94, 60, 140, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "每页候选个数：", IDC_STATIC, 18, 81, 72, 10
+    COMBOBOX        IDC_PAGESIZE, 94, 79, 140, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "深浅色：", IDC_STATIC, 18, 100, 72, 10
+    COMBOBOX        IDC_THEME, 94, 98, 140, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "所选字体里没有的字，系统会自动换用别的字体显示。生僻字显示成方框时，可以装一种收字多的字体（例如收有扩展区汉字的宋体、明体），再在这里选用。", IDC_STATIC, 7, 130, 238, 40
+END
+
+IDD_PAGE_STROKE DIALOGEX 0, 0, 252, 252
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "笔画"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    LTEXT           "码：", IDC_STATIC, 7, 10, 40, 10
+    COMBOBOX        IDC_SYSTEM, 50, 8, 184, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "换了从下一个字起生效。", IDC_STATIC, 50, 24, 184, 10
+    LTEXT           "键位：", IDC_STATIC, 7, 42, 40, 10
+    COMBOBOX        IDC_LAYOUT, 50, 40, 184, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "字母：G H T Y N 打横、竖、撇、点、折，F J R U B 打相交的横、竖、撇、点、折，数字键选字。主键盘数字行：1 至 5 打横竖撇点折，6 至 0 打相交的，Shift 加数字选字。数字锁定打开时，小键盘的数字也打笔画。用简化码时，相交的键并到不相交的五类。", IDC_STATIC, 18, 56, 216, 52
+    AUTOCHECKBOX    "用简化码时显示全息码", IDC_SHOWHOLO, 7, 114, 227, 10
+    LTEXT           "在候选旁边写出这个字的全息码，相交的笔画换一种颜色。", IDC_STATIC, 18, 126, 216, 18
+    AUTOCHECKBOX    "没有候选时提示音", IDC_BEEP, 7, 148, 227, 10
+    AUTOCHECKBOX    "调频：用过的字往前排", IDC_ADJUSTFREQ, 7, 164, 227, 10
+    PUSHBUTTON      "清空调频记录", IDC_CLEARFREQ, 18, 178, 84, 15
+    LTEXT           "码表与程序以 BSD 三条款许可发布。", IDC_STATIC, 7, 214, 238, 10
+    CONTROL         "", IDC_ABOUT, "SysLink", WS_TABSTOP, 7, 228, 238, 10
+END
+
+IDD_PAGE_INPUT DIALOGEX 0, 0, 252, 252
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "输入"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    GROUPBOX        "中英文切换", IDC_STATIC, 7, 7, 238, 60
+    LTEXT           "切换键：", IDC_STATIC, 18, 24, 84, 10
+    COMBOBOX        IDC_SWITCHKEY, 104, 22, 130, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "切换时已打的码：", IDC_STATIC, 18, 43, 84, 10
+    COMBOBOX        IDC_SWITCHCODE, 104, 41, 130, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "标点", IDC_STATIC, 7, 74, 238, 52
+    AUTOCHECKBOX    "使用半角标点符号", IDC_HALFPUNCT, 18, 90, 216, 10
+    LTEXT           "Ctrl+. 或右键单击任务栏的“中/英”图标也能切换中英文标点。", IDC_STATIC, 30, 102, 204, 18
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION HFBH_VERSION_COMMA
+ PRODUCTVERSION HFBH_VERSION_COMMA
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "孙海峰"
+            VALUE "FileDescription", "海峰笔画设置"
+            VALUE "FileVersion", HFBH_VERSION_STR
+            VALUE "InternalName", "hfbh-settings"
+            VALUE "LegalCopyright", "Copyright (C) 孙海峰. BSD-3-Clause License."
+            VALUE "OriginalFilename", "hfbh-settings.exe"
+            VALUE "ProductName", "海峰笔画"
+            VALUE "ProductVersion", HFBH_VERSION_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

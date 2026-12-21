@@ -1,0 +1,100 @@
+name: macOS
+
+# 编译海峰笔画的 macOS 输入法（platforms/macos），跑自检：码表行数、检验用例 tests/lookup_cases.tsv、规格里的按键例子；
+# 再在别的 macOS 版本和 Apple 芯片上各跑一遍自检和双击安装（命令行版）；另测与海峰五笔同时装着、互不影响。
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'platforms/macos/**'
+      - '全汉字笔画码表.txt'
+      - 'CHANGELOG.md'
+      - 'tools/export_linux.py'
+      - 'tools/lookup_ref.py'
+      - 'tools/char_order.txt'
+      - 'tests/lookup_cases.tsv'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # 在 Intel 机上编译：swiftc 照样编出 Apple 芯片、Intel 两套，合成通用程序；Apple 芯片上的运行由下面的 test 测
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 编译、自检、签名、打包
+        run: platforms/macos/build.sh
+
+      # 双击安装用的同一段代码（不弹窗的命令行版）：从别的文件夹运行，应把自己装进 ~/Library/Input Methods
+      - name: 双击安装（命令行版）
+        run: |
+          tmp=$(mktemp -d)
+          ditto -x -k build/macos/HaifengBihua-macOS.zip "$tmp"
+          "$tmp/HaifengBihua.app/Contents/MacOS/HaifengBihua" --self-install || echo "向系统注册未成功（CI 机器上可能不支持），下面只核对复制"
+          installed="$HOME/Library/Input Methods/HaifengBihua.app"
+          test -x "$installed/Contents/MacOS/HaifengBihua"
+          cmp "$installed/Contents/MacOS/HaifengBihua" "$tmp/HaifengBihua.app/Contents/MacOS/HaifengBihua"
+          codesign --verify --strict "$installed"
+          "$installed/Contents/MacOS/HaifengBihua" --status || true
+
+      # 先装着海峰笔画，再装海峰五笔的最新正式版：两个都在，各自的程序包、标识互不相犯，海峰笔画照常自检
+      - name: 与海峰五笔同时装着
+        run: |
+          tmp=$(mktemp -d)
+          curl -fsSL --retry 2 -o "$tmp/wubi.zip" https://github.com/haifengwubi/haifengwubi/releases/latest/download/HaifengWubi-macOS.zip
+          ditto -x -k "$tmp/wubi.zip" "$tmp"
+          "$tmp/HaifengWubi.app/Contents/MacOS/HaifengWubi" --self-install || echo "海峰五笔向系统注册未成功（CI 机器上可能不支持）"
+          dir="$HOME/Library/Input Methods"
+          ls -l "$dir"
+          test -x "$dir/HaifengWubi.app/Contents/MacOS/HaifengWubi"
+          test -x "$dir/HaifengBihua.app/Contents/MacOS/HaifengBihua"
+          a=$(defaults read "$dir/HaifengWubi.app/Contents/Info" CFBundleIdentifier)
+          b=$(defaults read "$dir/HaifengBihua.app/Contents/Info" CFBundleIdentifier)
+          echo "海峰五笔 ${a}；海峰笔画 ${b}"
+          [ "$a" != "$b" ]
+          "$dir/HaifengBihua.app/Contents/MacOS/HaifengBihua" --selftest > /dev/null
+          "$dir/HaifengBihua.app/Contents/MacOS/HaifengBihua" --status || true
+          "$dir/HaifengWubi.app/Contents/MacOS/HaifengWubi" --status || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HaifengBihua-macOS
+          path: build/macos/HaifengBihua-macOS.zip
+          retention-days: 14
+
+  # 同一个包在别的 macOS 版本和 Apple 芯片上再跑一遍：自检和双击安装（命令行版）
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengBihua-macOS
+          path: dist
+
+      - name: 自检、双击安装（命令行版）
+        run: |
+          sw_vers
+          echo "处理器：$(uname -m)"
+          tmp=$(mktemp -d)
+          ditto -x -k dist/HaifengBihua-macOS.zip "$tmp"
+          bin="$tmp/HaifengBihua.app/Contents/MacOS/HaifengBihua"
+          lipo -archs "$bin"
+          "$bin" --selftest
+          "$bin" --self-install || echo "向系统注册未成功（CI 机器上可能不支持），下面只核对复制"
+          installed="$HOME/Library/Input Methods/HaifengBihua.app"
+          test -x "$installed/Contents/MacOS/HaifengBihua"
+          cmp "$installed/Contents/MacOS/HaifengBihua" "$bin"
+          codesign --verify --strict "$installed"
+          "$installed/Contents/MacOS/HaifengBihua" --status || true

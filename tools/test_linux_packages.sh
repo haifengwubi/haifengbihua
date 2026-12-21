@@ -58,7 +58,7 @@ _pm() {
 pkgver() {  # 已装的包的版本
   case $PM in
     apt) dpkg-query -W -f='${Version}' "$1" 2>/dev/null ;;
-    *) rpm -q --qf '%{VERSION}-%{RELEASE}' "$1" 2>/dev/null ;;
+    *) rpm -q --quiet "$1" 2>/dev/null && rpm -q --qf '%{VERSION}-%{RELEASE}' "$1" ;;
   esac
 }
 files_of() { for p in "$@"; do echo "$PKGS/$p.$EXT"; done; }
@@ -127,7 +127,7 @@ PY
 test_fcitx5() {
   step "Fcitx 5：装 $FCITX_PKGS"
   pm install python3 $(files_of $FCITX_PKGS)
-  echo "  码表引擎 $(pkgver fcitx5-table || true)$(pkgver fcitx5-chinese-addons || true)"
+  echo "  码表引擎 $(pkgver fcitx5-table || pkgver fcitx5-chinese-addons || true)"
   for n in stroke-haifeng5 stroke-haifeng10; do
     for f in $F/table/$n.main.dict $F/inputmethod/$n.conf /usr/share/icons/hicolor/scalable/apps/fcitx-$n.svg \
              /usr/share/icons/hicolor/24x24/apps/fcitx-$n.png; do
@@ -185,8 +185,11 @@ test_ui() {
   case $PM in
     apt) deps_ibus="ibus python3-gi gir1.2-ibus-1.0 dbus"; deps_fcitx="fcitx5 python3-gi dbus" ;;
     dnf) deps_ibus="ibus ibus-libs python3-gobject /usr/bin/dbus-run-session"; deps_fcitx="fcitx5 python3-gobject /usr/bin/dbus-run-session" ;;
-    zypper) deps_ibus="ibus typelib-1_0-IBus-1_0 python3-gobject /usr/bin/dbus-run-session"; deps_fcitx="fcitx5 python3-gobject /usr/bin/dbus-run-session" ;;
+    zypper) deps_ibus="ibus typelib-1_0-IBus-1_0 python3-gobject"; deps_fcitx="fcitx5 python3-gobject" ;;
   esac
+  if [ $PM = zypper ] && ! command -v dbus-run-session >/dev/null; then   # openSUSE 各版放 dbus-run-session 的包名不一
+    for p in dbus-1-daemon dbus-1 dbus-1-tools; do command -v dbus-run-session >/dev/null || pm install $p || true; done
+  fi
   export GSETTINGS_BACKEND=memory NO_AT_BRIDGE=1
   export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$(mktemp -d)}"
   local rc=0

@@ -95,8 +95,18 @@ class IBusSide:
             ('cands', [t.get_candidate(i).get_text() for i in range(t.get_number_of_candidates())] if v else [])))
         ic.connect('hide-lookup-table', lambda _: self.ev.append(('cands', [])))
         ic.focus_in()
-        ic.set_engine('table:' + table)
-        wait(lambda: ic.get_engine() is not None and ic.get_engine().get_name() == 'table:' + table, 20, '切到 table:' + table)
+        name = 'table:' + table
+        # 新版 IBus（1.5.30 前后起）不再理会客户端自己的 set_engine，改由全局引擎切换；两样都做，哪样生效都行
+        self.bus.set_global_engine(name)
+        ic.set_engine(name)
+
+        def switched():
+            e = ic.get_engine()
+            if e is not None and e.get_name() == name:
+                return True
+            g = self.bus.get_global_engine()
+            return g is not None and g.get_name() == name
+        wait(switched, 20, '切到 ' + name)
         spin(1.0)
         self.ic, self.aux, self.cands = ic, '', []
 

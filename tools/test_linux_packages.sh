@@ -179,6 +179,18 @@ PY
 }
 
 # ---------------------------------------------------------------- 在真的框架里打字
+ui_run() {  # ui_run ibus|fcitx5：在单独的 D-Bus 会话里打字，限时 300 秒；输出先写进文件再显示，残留的进程占不住管道
+  local log=/tmp/hfbh-ui-$1.out rc=0
+  (cd /tmp && timeout -k 10 300 dbus-run-session -- python3 -u "$ROOT/tools/linux_ui_test.py" "$1" >"$log" 2>&1) || rc=$?
+  grep -v -E 'dbus-daemon\[|DeprecationWarning|^  if element' "$log" || true
+  if [ $rc -ne 0 ]; then
+    [ $rc -ne 124 ] && [ $rc -ne 137 ] || echo "  ✗ 300 秒没有跑完"
+    echo "  -- 框架的输出（最后 40 行）："
+    tail -n 40 /tmp/hfbh-ui-$1.log 2>/dev/null | sed 's/^/     /' || true
+  fi
+  return $rc
+}
+
 test_ui() {
   step "在真的 IBus、Fcitx 5 里打字"
   local deps_ibus deps_fcitx
@@ -195,13 +207,13 @@ test_ui() {
   local rc=0
   if pm install $deps_ibus $(files_of $IBUS_PKGS); then
     echo "  ibus $(pkgver ibus)，ibus-table $(pkgver ibus-table)"
-    (cd /tmp && dbus-run-session -- python3 "$ROOT/tools/linux_ui_test.py" ibus 2>&1 | grep -v -E 'dbus-daemon\[|DeprecationWarning|^  if element') || rc=1
+    ui_run ibus || rc=1
   else
     echo "  （装不上 IBus 的框架或绑定，跳过）"
   fi
   if pm install $deps_fcitx $(files_of $FCITX_PKGS); then
     echo "  fcitx5 $(pkgver fcitx5)"
-    (cd /tmp && dbus-run-session -- python3 "$ROOT/tools/linux_ui_test.py" fcitx5 2>&1 | grep -v -E 'dbus-daemon\[') || rc=1
+    ui_run fcitx5 || rc=1
   else
     echo "  （装不上 Fcitx 5，跳过）"
   fi

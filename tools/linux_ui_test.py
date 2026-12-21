@@ -9,6 +9,7 @@
     dbus-run-session -- python3 tools/linux_ui_test.py ibus
     dbus-run-session -- python3 tools/linux_ui_test.py fcitx5
 依赖：IBus 要 ibus、ibus-table 和 IBus 的 GObject 绑定；Fcitx 5 要 fcitx5 和它的码表引擎；两样都要 python3-gi。
+框架的输出写到 /tmp/hfbh-ui-ibus.log、/tmp/hfbh-ui-fcitx5.log；240 秒还没跑完，就打出各线程停在哪里并退出。
 
 核对的三项（甲、乙要通过；丙只记下引擎的做法）：
     甲 打几个字：全息码表打 f j 第一个是“十”，空格上屏；打 h b f j 第一个是“中”；打 h b f j g g t 只有四个候选，
@@ -17,8 +18,10 @@
        空格上屏的是汉字“一”（U+4E00），不是康熙部首“⼀”（U+2F00）。
     丙 打一串没有候选的码再按空格，看引擎会不会把字母送上屏：全息码表里单按 u；先打 f j 再按 u（十 后面没有点交）。
 """
+import faulthandler
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -30,6 +33,25 @@ from gi.repository import Gio, GLib
 # X 的键码（evdev + 8），pc105 键盘
 KEYCODES = dict(g=42, h=43, t=28, y=29, n=57, f=41, j=44, r=27, u=30, b=56, space=65)
 KEYSYMS = dict(space=0x20)
+
+
+def daemon(cmd, log, **kw):
+    """起框架的守护进程：输出写到文件（没人读的管道写满了，守护进程就会卡住）；单独一个进程组，关的时候连同它起的子进程一起收拾。"""
+    with open(log, 'ab') as f:
+        return subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, **kw)
+
+
+def stop(proc):
+    """结束守护进程和它的子进程：先请它们退出，10 秒不退就强行结束。"""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+        except ProcessLookupError:
+            break
+        try:
+            proc.wait(10)
+        except subprocess.TimeoutExpired:
+            pass
 
 
 def spin(seconds):
@@ -65,8 +87,8 @@ class IBusSide:
         gi.require_version('IBus', '1.0')
         from gi.repository import IBus
         self.IBus = IBus
-        self.proc = subprocess.Popen(['ibus-daemon', '--panel=disable', '--emoji-extension=disable', '--config=disable',
-                                      '--replace', '--cache=refresh'], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        self.proc = daemon(['ibus-daemon', '--panel=disable', '--emoji-extension=disable', '--config=disable',
+                            '--replace', '--cache=refresh', '--verbose'], '/tmp/hfbh-ui-ibus.log')
         IBus.init()
         self.bus = None
 
@@ -135,9 +157,10 @@ class IBusSide:
             self.ic = None
 
     def close(self):
-        self.stop_ic()
-        self.proc.terminate()
-        self.proc.wait(10)
+        try:
+            self.stop_ic()
+        finally:
+            stop(self.proc)
 
 
 class FcitxSide:
@@ -161,9 +184,8 @@ class FcitxSide:
                     '[Groups/0/Items/0]\nName=keyboard-us\nLayout=\n\n'
                     '[Groups/0/Items/1]\nName=%s\nLayout=\n\n[GroupOrder]\n0=Default\n' % (table, table))
         env = dict(os.environ, XDG_CONFIG_HOME=self.cfg, XDG_DATA_HOME=tempfile.mkdtemp())
-        self.proc = subprocess.Popen(['fcitx5', '--disable=wayland,waylandim,xcb,xim,classicui,kimpanel,notificationitem,'
-                                      'ibusfrontend,fcitx4frontend', '--verbose=default=2'],
-                                     env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        self.proc = daemon(['fcitx5', '--disable=wayland,waylandim,xcb,xim,classicui,kimpanel,notificationitem,'
+                            'ibusfrontend,fcitx4frontend', '--verbose=default=2'], '/tmp/hfbh-ui-fcitx5.log', env=env)
         wait(lambda: self._has(self.BUS), 20, 'fcitx5 起来')
 
     def _has(self, name):
@@ -231,12 +253,14 @@ class FcitxSide:
                 self._ctl('Exit')
                 self.proc.wait(10)
             except (GLib.Error, subprocess.TimeoutExpired):
-                self.proc.kill()
+                pass
+            stop(self.proc)
             self.proc = None
 
 
 def main():
     which = sys.argv[1]
+    faulthandler.dump_traceback_later(240, exit=True)
     side = IBusSide() if which == 'ibus' else FcitxSide()
     failed = []
 

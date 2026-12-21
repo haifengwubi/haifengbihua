@@ -63,9 +63,8 @@ pkgver() {  # 已装的包的版本
 }
 files_of() { for p in "$@"; do echo "$PKGS/$p.$EXT"; done; }
 
-# 源文件：由仓库里的全表现生成，与打包时的一样
+# 源文件：由仓库里的全表现生成，与打包时的一样（装好 python3 以后再生成，见文末）
 SRC=/tmp/hfbh-src
-[ -d $SRC ] || python3 -I "$ROOT/tools/export_linux.py" --out $SRC >/dev/null
 
 # ---------------------------------------------------------------- IBus
 engines() {  # ibus-table 列出的笔画输入法：引擎名、显示名、符号、图标
@@ -222,6 +221,8 @@ remove_all() {
 }
 
 pm refresh
+pm install python3
+[ -d $SRC ] || python3 -I "$ROOT/tools/export_linux.py" --out $SRC >/dev/null
 case $WHICH in
   ibus) test_ibus ;;
   fcitx5) test_fcitx5 ;;

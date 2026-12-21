@@ -108,7 +108,7 @@ U+5316	化	3280	3235,3215
 
 **Windows 10、11**：`HaifengBihua-Setup.exe`。x64 版和 Arm 版 Windows 都能装，32 位、64 位程序里都能用。运行安装程序，按 Win+空格 切换到“海峰笔画”。安装程序没有代码签名，若出现“Windows 已保护你的电脑”，确认文件来源后点“更多信息 → 仍要运行”。说明见 [platforms/windows/README.md](platforms/windows/README.md)。
 
-**macOS 11 及以后**：`HaifengBihua-macOS.zip`，Apple 芯片与 Intel 通用。解压后双击“海峰笔画”，程序把自己装进当前用户的“输入法”文件夹，启用并切换到“海峰笔画”。安装包没有苹果开发者签名，第一次打开会被系统拦下：到“系统设置 → 隐私与安全性”点“仍要打开”，再打开一次。说明见 [platforms/macos/README.md](platforms/macos/README.md)。
+**macOS 11 及以后**：在“终端”里运行 `curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash`；或下载 `HaifengBihua-macOS.zip`（Apple 芯片与 Intel 通用），解压后双击“海峰笔画”。两种都只装在当前账户下，不需要管理员密码，装好即启用并切换到“海峰笔画”。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”点“仍要打开”，再打开一次；用终端命令安装不会被拦。说明见 [platforms/macos/README.md](platforms/macos/README.md)。
 
 Windows、macOS 上只有一个输入法“海峰笔画”，简化码、全息码在设置里选（默认简化码），可与海峰五笔同时装。
 

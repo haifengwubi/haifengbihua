@@ -54,7 +54,7 @@ static std::string Join(const std::vector<std::string> &v)
 }
 
 // 按键脚本：空格隔开；␣ 空格，⌫ 退格，⎋ Esc，⏎ 回车，K⏎ 小键盘回车，K数字 小键盘，!数字 Shift 加数字，
-// 数字 主键盘数字，大写字母，逗号，其余小写字母。
+// 数字 主键盘数字，大写字母，逗号和 < >，其余小写字母。
 static std::vector<EngineKey> Keys(const std::string &script)
 {
     std::vector<EngineKey> keys;
@@ -66,7 +66,7 @@ static std::vector<EngineKey> Keys(const std::string &script)
         else if (tok == "⎋") k.kind = KeyKind::Escape;
         else if (tok == "⏎") k.kind = KeyKind::Return;
         else if (tok == "K⏎") k.kind = KeyKind::KeypadEnter;
-        else if (tok == ",") { k.kind = KeyKind::Symbol; k.ch = U','; }
+        else if (tok == "," || tok == "<" || tok == ">") { k.kind = KeyKind::Symbol; k.ch = t[0]; }
         else if (tok.size() == 2 && tok[0] == 'K' && tok[1] >= '0' && tok[1] <= '9') { k.kind = KeyKind::KeypadDigit; k.digit = tok[1] - '0'; }
         else if (tok.size() == 2 && tok[0] == '!' && tok[1] >= '0' && tok[1] <= '9') {
             k.kind = KeyKind::ShiftDigit; k.digit = tok[1] - '0';
@@ -294,6 +294,17 @@ int main(int argc, char **argv)
         auto e = engine(StrokeSystem::Holographic);
         auto o = type(e, "f j ,");
         Check(U8(o.commit) == "十，", "打码中按逗号：上屏“" + U8(o.commit) + "”");
+    }
+    {
+        // 书名号按层次出，与海峰五笔相同；没有打过左边的，右书名号照外层出，不影响后面的
+        auto marks = [&](const std::string &script) {
+            auto e = engine(StrokeSystem::Holographic);
+            std::string all;
+            for (const EngineKey &k : Keys(script)) all += U8(e.Handle(k).commit);
+            return all;
+        };
+        VS titles{marks("< >"), marks("< < > >"), marks("< < < > > >"), marks("> < < > >"), marks("f j < f j < > >")};
+        Check(titles == VS{"《》", "《〈〉》", "《〈〈〉〉》", "》《〈〉》", "十《十〈〉》"}, "书名号的层次：" + Join(titles));
     }
     {
         auto e = engine(StrokeSystem::Holographic);

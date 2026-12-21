@@ -1,7 +1,7 @@
 name: macOS
 
 # 编译海峰笔画的 macOS 输入法（platforms/macos），跑自检：码表行数、检验用例 tests/lookup_cases.tsv、规格里的按键例子；
-# 再在别的 macOS 版本和 Apple 芯片上各跑一遍自检和双击安装（命令行版）；另测与海峰五笔同时装着、互不影响。
+# 再在别的 macOS 版本和 Apple 芯片上各跑一遍自检、双击安装（命令行版）和终端安装；另测与海峰五笔同时装着、互不影响。
 on:
   push:
     branches: ['**']
@@ -68,7 +68,7 @@ jobs:
           path: build/macos/HaifengBihua-macOS.zip
           retention-days: 14
 
-  # 同一个包在别的 macOS 版本和 Apple 芯片上再跑一遍：自检和双击安装（命令行版）
+  # 同一个包在别的 macOS 版本和 Apple 芯片上再跑一遍：自检、双击安装（命令行版）、终端安装
   test:
     needs: build
     strategy:
@@ -78,6 +78,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: HaifengBihua-macOS
@@ -98,3 +100,21 @@ jobs:
           cmp "$installed/Contents/MacOS/HaifengBihua" "$bin"
           codesign --verify --strict "$installed"
           "$installed/Contents/MacOS/HaifengBihua" --status || true
+
+      # 主页上的命令 curl … | bash 用的那个脚本；这里从本机的目录取安装包和校验清单
+      - name: 终端安装
+        run: |
+          installed="$HOME/Library/Input Methods/HaifengBihua.app"
+          bin="$installed/Contents/MacOS/HaifengBihua"
+          (cd dist && shasum -a 256 HaifengBihua-macOS.zip > SHA256SUMS.txt)
+          export HFBH_BASE="file://$PWD/dist"
+          mv "$installed" "$RUNNER_TEMP/双击装上的.app"
+          bash < platforms/macos/install.sh || echo "向系统注册未成功（CI 机器上可能不支持），下面只核对复制"
+          cmp "$bin" "$RUNNER_TEMP/双击装上的.app/Contents/MacOS/HaifengBihua"
+          codesign --verify --strict "$installed"
+          if xattr -r "$installed" | grep -q com.apple.quarantine; then echo "装上的程序带着隔离标记"; exit 1; fi
+          # 校验值不符：不装，已经装着的不动
+          inode=$(stat -f %i "$bin")
+          echo "0000000000000000000000000000000000000000000000000000000000000000  HaifengBihua-macOS.zip" > dist/SHA256SUMS.txt
+          if bash < platforms/macos/install.sh; then echo "校验值不符，却装上了"; exit 1; fi
+          [ "$(stat -f %i "$bin")" = "$inode" ]

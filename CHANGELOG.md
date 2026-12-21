@@ -5,7 +5,7 @@
 ## 1.1（2026-12-21）
 
 - 新增 Windows 输入法：安装程序 `HaifengBihua-Setup.exe`，用于 Windows 10、11，x64 版和 Arm 版 Windows 都能装，32 位、64 位程序里都能用。说明见 `platforms/windows/README.md`。
-- 新增 macOS 输入法：`HaifengBihua-macOS.zip`，用于 macOS 11 及以后，Apple 芯片与 Intel 通用，只装在当前用户名下。说明见 `platforms/macos/README.md`。
+- 新增 macOS 输入法：`HaifengBihua-macOS.zip`，用于 macOS 11 及以后，Apple 芯片与 Intel 通用，只装在当前用户名下；也可以在“终端”里用一条命令安装。说明见 `platforms/macos/README.md`。
 - 两个程序只有一个输入法“海峰笔画”，简化码、全息码在设置里选（默认简化码）；可与海峰五笔同时装。键位可选字母键（G H T Y N、F J R U B）或主键盘的数字行；候选窗默认竖排、每页 9 个，候选旁边写还没打的那一段码，用简化码时可以写出全息码，相交的笔画换一种颜色。查码的规则与 `tools/lookup_ref.py` 相同。
 - 新增 Linux 安装包：IBus 用的 `ibus-table-stroke-haifeng`（简化码）、`ibus-table-stroke-haifeng10`（全息码），Fcitx 5 用的 `fcitx5-table-stroke-haifeng`、`fcitx5-table-stroke-haifeng10`，各有 deb、rpm。安装和用法见 `platforms/linux/README.md`。
 - 新增输入法码表的导出脚本 `tools/export_linux.py`：由全表生成 ibus-table、Fcitx 5 用的 `stroke-haifeng5`（简化码）和 `stroke-haifeng10`（全息码）。只有单字，收字与全表相同；每个字的正码、容错码都收，超过六笔的字另有“前五笔加末笔”的六码。

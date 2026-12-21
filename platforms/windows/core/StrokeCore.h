@@ -223,6 +223,7 @@ private:
     bool _afterDigit = false;
     bool _doubleQuoteOpen = false;
     bool _singleQuoteOpen = false;
+    int _titleDepth = 0;   // 已打开、还没有收的书名号有几层
 };
 
 // UTF-8、UTF-16 与 UTF-32 之间的换算（码表、设置文件和系统接口用）。

@@ -188,7 +188,7 @@ func selftest(_ casesPath: String?) -> Int32 {
             case "⎋": return .escape
             case "⏎": return .returnKey
             case "K⏎": return .keypadEnter
-            case ",": return .symbol(",")
+            case ",", "<", ">": return .symbol(Character(String(token)))
             default:
                 if token.hasPrefix("K"), let d = Int(token.dropFirst()) { return .keypadDigit(d) }
                 if token.hasPrefix("!"), let d = Int(token.dropFirst()) { return .shiftDigit(d, "!") }
@@ -281,6 +281,11 @@ func selftest(_ casesPath: String?) -> Int32 {
     e = engine(.holographic)
     o = type(e, "f j ,")
     check(o.commit == "十，", "打码中按逗号：上屏“\(o.commit)”")
+    // 书名号按层次出，与海峰五笔相同；没有打过左边的，右书名号照外层出，不影响后面的
+    func marks(_ e: StrokeEngine, _ script: String) -> String { keys(script).map { e.handle($0).commit }.joined() }
+    e = engine(.holographic)
+    let titles = [marks(e, "< >"), marks(e, "< < > >"), marks(e, "< < < > > >"), marks(e, "> < < > >"), marks(e, "f j < f j < > >")]
+    check(titles == ["《》", "《〈〉》", "《〈〈〉〉》", "》《〈〉》", "十《十〈〉》"], "书名号的层次：\(list(titles))")
     e = engine(.holographic)
     o = type(e, "d")
     check(o == .pass, "没有在打码时按 D：交给程序")

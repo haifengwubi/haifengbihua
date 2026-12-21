@@ -92,6 +92,8 @@ final class StrokeEngine {
     private var afterDigit = false
     private var doubleQuoteOpen = false
     private var singleQuoteOpen = false
+    /// 已打开、还没有收的书名号有几层
+    private var titleDepth = 0
 
     init(frequency: UserFrequency) {
         self.frequency = frequency
@@ -335,8 +337,12 @@ final class StrokeEngine {
         case "]": return "】"
         case "{": return "「"
         case "}": return "」"
-        case "<": return "《"
-        case ">": return "》"
+        case "<":   // 书名号按层次：外层《》，里层〈〉
+            titleDepth += 1
+            return titleDepth == 1 ? "《" : "〈"
+        case ">":   // 没有打过左边的，照外层出
+            titleDepth = max(titleDepth - 1, 0)
+            return titleDepth == 0 ? "》" : "〉"
         case "^": return "……"
         case "_": return "——"
         case "$": return "￥"

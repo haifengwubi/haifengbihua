@@ -731,8 +731,14 @@ bool StrokeEngine::ChinesePunctuation(char32_t ch, bool afterDigit, std::u32stri
     case U']': *mark = U"】"; return true;
     case U'{': *mark = U"「"; return true;
     case U'}': *mark = U"」"; return true;
-    case U'<': *mark = U"《"; return true;
-    case U'>': *mark = U"》"; return true;
+    case U'<':   // 书名号按层次：外层《》，里层〈〉
+        ++_titleDepth;
+        *mark = _titleDepth == 1 ? U"《" : U"〈";
+        return true;
+    case U'>':   // 没有打过左边的，照外层出
+        if (_titleDepth > 0) --_titleDepth;
+        *mark = _titleDepth == 0 ? U"》" : U"〉";
+        return true;
     case U'^': *mark = U"……"; return true;
     case U'_': *mark = U"——"; return true;
     case U'$': *mark = U"￥"; return true;

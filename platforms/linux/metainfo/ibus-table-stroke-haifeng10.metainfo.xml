@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="inputmethod">
+  <id>org.freedesktop.ibus.engine.table.stroke_haifeng10</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Haifeng Stroke (holographic codes)</name>
+  <name xml:lang="zh_CN">海峰笔画（全息码）</name>
+  <summary>Chinese stroke-order input method covering all Unicode Han characters</summary>
+  <summary xml:lang="zh_CN">按笔顺输入的汉字输入法，收 Unicode 全部汉字</summary>
+  <description>
+    <p>
+      Type a character by its strokes in writing order, using the five basic stroke classes, each also marked when it crosses another stroke.
+      The table covers all 102,379 Han characters, radicals and strokes of
+      Unicode 18.0, single characters only.
+    </p>
+    <p xml:lang="zh_CN">
+      照笔顺一笔一笔地打，横、竖、撇、点、折之外，另记每一笔是否与别的笔画相交。收 Unicode 18.0 全部汉字、部首和笔画，共 102,379 个字符，只有单字。
+    </p>
+  </description>
+  <keywords>
+    <keyword>input-method</keyword>
+    <keyword>Chinese</keyword>
+    <keyword>stroke</keyword>
+  </keywords>
+  <icon type="remote" width="64" height="64">https://raw.githubusercontent.com/haifengwubi/haifengbihua/main/icons/stroke-haifeng10.svg</icon>
+  <icon type="remote">https://raw.githubusercontent.com/haifengwubi/haifengbihua/main/icons/stroke-haifeng10.svg</icon>
+  <url type="homepage">https://github.com/haifengwubi/haifengbihua</url>
+  <url type="bugtracker">https://github.com/haifengwubi/haifengbihua/issues</url>
+  <content_rating type="oars-1.1" />
+  <languages>
+    <lang percentage="100">zh_CN</lang>
+    <lang percentage="100">zh_HK</lang>
+    <lang percentage="100">zh_SG</lang>
+    <lang percentage="100">zh_TW</lang>
+  </languages>
+</component>

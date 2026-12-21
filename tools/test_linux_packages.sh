@@ -37,22 +37,30 @@ else
   fail "不认识的发行版"
 fi
 
-pm() {  # pm 动作 包…；出错时显示包管理器的输出
-  local act=$1 out; shift
-  out=$(_pm "$act" "$@" 2>&1) || { echo "$out" | tail -n 30 >&2; return 1; }
+pm() {  # pm 动作 包…；出错时显示包管理器的输出。镜像卡住超时（刷新 5 分钟，装、卸 10 分钟）的，重试一次
+  local act=$1 out rc; shift
+  echo "  · $PM $act $*"
+  out=$(_pm "$act" "$@" 2>&1) && rc=0 || rc=$?
+  if [ $rc = 124 ] || [ $rc = 137 ]; then
+    echo "  · 超时，重试一次"
+    if [ "$PM" = zypper ]; then rm -f /run/zypp.pid /var/run/zypp.pid; fi
+    out=$(_pm "$act" "$@" 2>&1) && rc=0 || rc=$?
+  fi
+  [ $rc = 0 ] || { echo "$out" | tail -n 30 >&2; return 1; }
 }
 _pm() {
-  local act=$1; shift
+  local act=$1 t=600; shift
+  [ "$act" = refresh ] && t=300
   case $PM:$act in
-    apt:refresh) apt-get update -qq ;;
-    apt:install) apt-get install -y -qq --no-install-recommends "$@" ;;
-    apt:remove) apt-get purge -y -qq "$@" ;;
-    dnf:refresh) dnf -q -y makecache ;;
-    dnf:install) dnf -q -y install "$@" ;;
-    dnf:remove) dnf -q -y remove "$@" ;;
-    zypper:refresh) zypper -n -q --gpg-auto-import-keys refresh ;;
-    zypper:install) zypper -n -q install --allow-unsigned-rpm --no-recommends "$@" ;;
-    zypper:remove) zypper -n -q remove "$@" ;;
+    apt:refresh) timeout -k 10 $t apt-get update -qq ;;
+    apt:install) timeout -k 10 $t apt-get install -y -qq --no-install-recommends "$@" ;;
+    apt:remove) timeout -k 10 $t apt-get purge -y -qq "$@" ;;
+    dnf:refresh) timeout -k 10 $t dnf -q -y makecache ;;
+    dnf:install) timeout -k 10 $t dnf -q -y install "$@" ;;
+    dnf:remove) timeout -k 10 $t dnf -q -y remove "$@" ;;
+    zypper:refresh) timeout -k 10 $t zypper -n -q --gpg-auto-import-keys refresh ;;
+    zypper:install) timeout -k 10 $t zypper -n -q install --allow-unsigned-rpm --no-recommends "$@" ;;
+    zypper:remove) timeout -k 10 $t zypper -n -q remove "$@" ;;
   esac
 }
 pkgver() {  # 已装的包的版本

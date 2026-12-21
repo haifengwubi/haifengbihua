@@ -176,7 +176,7 @@ jobs:
           name: tests-windows
           path: tests
 
-      - name: 安装、切换、升级、与海峰五笔同装、卸载
+      - name: 安装、切换、升级、与海峰五笔同装、各自卸载
         shell: pwsh
         timeout-minutes: 20
         run: |
@@ -201,7 +201,7 @@ jobs:
           function RunSetup($exe, $label) {
             $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$label.log" -Wait -PassThru
             Check ($p.ExitCode -eq 0) "${label}：安装程序退出码 $($p.ExitCode)"
-            Select-String -Path "$label.log" -Pattern 'Windows architecture|64-bit install mode|Registering|Registration|Deleting file' | ForEach-Object { Write-Host "  $($_.Line)" }
+            Select-String -Path "$label.log" -Pattern 'Windows architecture|64-bit install mode|Registering|Registration|Deleting file|in use|restart' | ForEach-Object { Write-Host "  $($_.Line)" }
           }
           function Uninstall($dir, $key, $label) {
             $uninstaller = Get-ChildItem "$dir\unins*.exe" | Select-Object -First 1
@@ -219,6 +219,14 @@ jobs:
               Check ($code -eq 0) ("${label}：$arch 程序里能载入、切换到海峰笔画（退出码 0x{0:X8}）" -f $code)
             }
           }
+          # 哪些进程载入了输入法 DLL（升级、卸载时这些文件要等重启才换掉、删掉）
+          function Holders($name) {
+            $lines = @(tasklist /m $name /fo csv /nh 2>$null | Where-Object { $_ -match '^"' })
+            Write-Host "  载入了 ${name} 的进程：$(if ($lines) { ($lines | ForEach-Object { ($_ -split '","')[0].Trim('"') }) -join '，' } else { '没有' })"
+          }
+          function FilesThere($dir, $dll) {
+            (Test-Path "$dir\x86\$dll") -and (Test-Path "$dir\$(if ($arm) { 'arm64x' } else { 'x64' })\$dll")
+          }
           Write-Host "系统：$env:PROCESSOR_ARCHITECTURE"
 
           # 首次安装：只多出海峰笔画，原有的键盘一个不少
@@ -229,13 +237,14 @@ jobs:
           Write-Host "装后的键盘：$($after -join '，')"
           foreach ($k in $before) { Check ($after -contains $k) "原有键盘 $k 仍在" }
           Check ($after -contains $tip) '海峰笔画已加入键盘列表'
-          Check (Test-Path "$app\$(if ($arm) { 'arm64x' } else { 'x64' })\HaifengBihua.dll") '64 位 DLL 装在对应目录'
+          Check (FilesThere $app 'HaifengBihua.dll') '64 位、32 位 DLL 装在对应目录'
           Check ((Test-Path "$app\stroke-haifeng5.tsv") -and (Test-Path "$app\stroke-haifeng10.tsv")) '两张码表装在安装目录'
           $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\海峰笔画设置.lnk"
           Check (Test-Path $shortcut) '开始菜单里有“海峰笔画设置”'
           LoadTests '首次安装'
 
           # 升级安装：键盘列表不动
+          Holders 'HaifengBihua.dll'
           RunSetup 'setup\HaifengBihua-Setup.exe' 'upgrade'
           $upgraded = Keyboards
           Check (($upgraded -join ';') -eq ($after -join ';')) '升级安装不改动键盘列表'
@@ -248,36 +257,34 @@ jobs:
             Check ($LASTEXITCODE -eq 0) 'Arm64 原生：自检'
           }
 
-          # 与海峰五笔同时装：先卸掉海峰笔画，装海峰五笔 10.0.0，再装海峰笔画
-          Uninstall $app $clsidKey '海峰笔画'
-          $removed = Keyboards
-          foreach ($k in $before) { Check ($removed -contains $k) "卸载后原有键盘 $k 仍在" }
-          Check (-not ($removed -contains $tip)) '卸载后海峰笔画已移出键盘列表'
-          Check (-not (Test-Path $shortcut)) '卸载后开始菜单项已删除'
-
+          # 与海峰五笔同时装：再装海峰五笔 10.0.0，两个都在
           Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.0/HaifengWubi-Setup.exe' -OutFile wubi-setup.exe
           RunSetup 'wubi-setup.exe' 'wubi'
-          Check ((Keyboards) -contains $wubiTip) '海峰五笔 10.0.0 已装上'
-          RunSetup 'setup\HaifengBihua-Setup.exe' 'together'
           $both = Keyboards
           Write-Host "两个都装着的键盘：$($both -join '，')"
           Check (($both -contains $tip) -and ($both -contains $wubiTip)) '海峰五笔、海峰笔画都在键盘列表里'
           Check ((Test-Path $clsidKey) -and (Test-Path $wubiClsidKey)) '两个文本服务都已注册'
           LoadTests '与海峰五笔同装'
 
-          # 卸掉海峰笔画，海峰五笔照常
-          Uninstall $app $clsidKey '海峰笔画'
-          $left = Keyboards
-          Check ((-not ($left -contains $tip)) -and ($left -contains $wubiTip)) '卸掉海峰笔画以后，海峰五笔仍在键盘列表里'
-          Check ((Test-Path $wubiClsidKey) -and (Test-Path "$wubiApp\x86\HaifengWubi.dll")) '海峰五笔的注册信息和文件都在'
-
-          # 再装海峰笔画、卸掉海峰五笔，海峰笔画照常
-          RunSetup 'setup\HaifengBihua-Setup.exe' 'again'
+          # 卸掉海峰五笔，海峰笔画照常
+          Holders 'HaifengWubi.dll'
           Uninstall $wubiApp $wubiClsidKey '海峰五笔'
-          $last = Keyboards
-          Check (($last -contains $tip) -and (-not ($last -contains $wubiTip))) '卸掉海峰五笔以后，海峰笔画仍在键盘列表里'
+          $noWubi = Keyboards
+          Check (($noWubi -contains $tip) -and (-not ($noWubi -contains $wubiTip))) '卸掉海峰五笔以后，海峰笔画仍在键盘列表里'
+          Check ((Test-Path $clsidKey) -and (FilesThere $app 'HaifengBihua.dll')) '海峰笔画的注册信息和文件都在'
           LoadTests '卸掉海峰五笔以后'
+
+          # 再装海峰五笔、卸掉海峰笔画，海峰五笔照常
+          RunSetup 'wubi-setup.exe' 'wubi-again'
+          Check ((Keyboards) -contains $wubiTip) '海峰五笔重新装上'
+          Holders 'HaifengBihua.dll'
           Uninstall $app $clsidKey '海峰笔画'
+          $removed = Keyboards
+          foreach ($k in $before) { Check ($removed -contains $k) "卸载后原有键盘 $k 仍在" }
+          Check (-not ($removed -contains $tip)) '卸载后海峰笔画已移出键盘列表'
+          Check (-not (Test-Path $shortcut)) '卸载后开始菜单项已删除'
+          Check (($removed -contains $wubiTip) -and (Test-Path $wubiClsidKey) -and (FilesThere $wubiApp 'HaifengWubi.dll')) '卸掉海峰笔画以后，海峰五笔的键盘、注册信息和文件都在'
+          Uninstall $wubiApp $wubiClsidKey '海峰五笔'
 
           if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
           Write-Host '全部通过'

@@ -146,7 +146,7 @@ void CCandidateWindow::_BuildView(_Out_ CandidateView *pView)
     pView->items = _items;
     for (size_t i = 0; i < pView->items.size(); i++)
     {
-        UINT label = (_pIndexRange && i < _pIndexRange->Count()) ? *_pIndexRange->GetAt(static_cast<int>(i)) : static_cast<UINT>(i + 1);
+        UINT label = (_pIndexRange && i < static_cast<size_t>(_pIndexRange->Count())) ? *_pIndexRange->GetAt(static_cast<int>(i)) : static_cast<UINT>(i + 1);
         StringCchPrintf(pView->items[i].index, ARRAYSIZE(pView->items[i].index), L"%u", label % 10);
     }
     pView->selected = (_selection >= 0 && static_cast<size_t>(_selection) < _items.size()) ? _selection : -1;

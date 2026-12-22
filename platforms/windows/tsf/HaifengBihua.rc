@@ -7,7 +7,7 @@
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
 
-// 图标：键盘配置（深绿底、浅灰白标志字形，中间的斜竖上端出头）、任务栏“中/英”（浅色与深色任务栏各一套）、旧式语言栏按钮
+// 图标：键盘配置（左深绿、右紫的底，浅灰白标志字形，中间的斜竖上端出头）、任务栏“中/英”（浅色与深色任务栏各一套）、旧式语言栏按钮
 IDIS_SAMPLEIME              ICON    "image\\hb.ico"
 IDI_IME_MODE_ON             ICON    "image\\ImeModeOn.ico"
 IDI_IME_MODE_OFF            ICON    "image\\ImeModeOff.ico"

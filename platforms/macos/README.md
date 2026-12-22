@@ -41,7 +41,7 @@ curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash
 
 在装有 Xcode 命令行工具的 Mac 上运行 `platforms/macos/build.sh`，生成 `build/macos/HaifengBihua-macOS.zip`（Apple 芯片与 Intel 通用）。GitHub Actions 的 `macOS` 流程做的就是这一步。
 
-菜单栏图标 `imk/Resources/hb.pdf` 与程序包图标 `imk/Resources/HaifengBihua.icns`，照海峰五笔 `tools/make_mac_icons.py`、`tools/brand_raster.py` 的画法生成：中间的斜竖上端出头，程序包图标深绿底 #1e5f3a、字 #e8e8e8。
+菜单栏图标 `imk/Resources/hb.pdf` 与程序包图标 `imk/Resources/HaifengBihua.icns`，由海峰五笔仓库（haifengwubi/haifengwubi）的 `tools/make_bihua_icons.py` 生成：中间的斜竖上端出头；程序包图标的底块左深绿 #1e5f3a、右紫 #7a3fa8，以斜竖的中线为界，字 #e8e8e8。
 
 ### 固定标识（发布以后不能改）
 

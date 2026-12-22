@@ -218,6 +218,7 @@ jobs:
             Check (-not (Test-Path $key)) "卸载${label}后注册信息已清除"
           }
           function LoadTests($label) {
+            Start-Sleep -Seconds 3   # 刚装完的头一两秒，系统的键盘配置管理器有时还不认得新键盘
             foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
               $dll = if ($arch -eq 'x86') { "$app\x86\HaifengBihua.dll" } elseif ($arm) { "$app\arm64x\HaifengBihua.dll" } else { "$app\x64\HaifengBihua.dll" }
               Write-Host "----- $label：$arch 程序 -----"

@@ -159,7 +159,7 @@ jobs:
           path: build/windows/HaifengBihua-Setup.exe
 
   # 在 x64 版（Server 2022、2025）和 Arm 版 Windows 11 上真装一遍：键盘列表原有的键盘一个不少，各类程序都能载入、切换到海峰笔画，
-  # 升级安装不动键盘列表，卸载干净；再与海峰五笔 10.0.0 同时装，两个都在、互不影响，卸掉一个另一个照常
+  # 升级安装不动键盘列表，卸载干净；再与海峰五笔的最新正式版同时装，两个都在、互不影响，卸掉一个另一个照常
   test:
     needs: build
     strategy:
@@ -265,8 +265,8 @@ jobs:
             Check ($LASTEXITCODE -eq 0) 'Arm64 原生：自检'
           }
 
-          # 与海峰五笔同时装：再装海峰五笔 10.0.0，两个都在
-          Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.0/HaifengWubi-Setup.exe' -OutFile wubi-setup.exe
+          # 与海峰五笔同时装：再装海峰五笔的最新正式版，两个都在
+          Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/latest/download/HaifengWubi-Setup.exe' -OutFile wubi-setup.exe
           RunSetup 'wubi-setup.exe' 'wubi'
           $both = Keyboards
           Write-Host "两个都装着的键盘：$($both -join '，')"

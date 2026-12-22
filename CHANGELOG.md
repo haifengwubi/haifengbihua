@@ -2,7 +2,7 @@
 
 版本号与海峰五笔各自独立。规范和码表共用一个版本号。
 
-## 1.1（2026-12-21）
+## 1.1（2026-12-22）
 
 - 新增 Windows 输入法：安装程序 `HaifengBihua-Setup.exe`，用于 Windows 10、11，x64 版和 Arm 版 Windows 都能装，32 位、64 位程序里都能用。说明见 `platforms/windows/README.md`。
 - 新增 macOS 输入法：`HaifengBihua-macOS.zip`，用于 macOS 11 及以后，Apple 芯片与 Intel 通用，只装在当前用户名下；也可以在“终端”里用一条命令安装。说明见 `platforms/macos/README.md`。

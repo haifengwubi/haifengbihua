@@ -16,7 +16,14 @@
 
 5. **下载点。** okuc.net 每 10 分钟查一次 GitHub 上的新版。核对 <https://okuc.net/haifengbihua/download/latest.json> 的版本已是 1.1，下载目录里 14 个文件齐全。这一步要排在第 6 步前面：主页上的下载按钮指向这里，文件没同步过来，按钮就是坏的。
 
-6. **主页仓库。** 在 haifengwubi.github.io 的 bihua-home 分支上，把 haifengbihua/index.html 里 REL 的 date 填成发布当天，并进 main。同一次并进去的还有海峰五笔主页上“海峰笔画”一栏的改动。等 10 分钟，让服务器同步过来。
+6. **主页仓库。** 两个主页由 haifengwubi.github.io 仓库 `pages/` 里的一份模板、两份内容生成。在 bihua-home 分支上，把 `pages/haifengbihua.txt` 的 `@@ date` 一项填成发布当天（在它下面加一行，如 2026-12-25），然后运行：
+
+   ```sh
+   python3 tools/build_pages.py
+   python3 tools/build_pages.py --check
+   ```
+
+   第一条生成两个主页，第二条核对，不报错就提交，并进 main。同一次并进去的还有海峰五笔主页上的改动：码表一栏的“海峰笔画”一段，导航和“关于”里的“海峰笔画”。海峰五笔要是在这以前发了新版，并进 main 以前先把 main 并过来，照线上的版本号、日期和词数改好 `pages/haifengwubi.txt`，再生成。并进 main 以后等 10 分钟，让服务器同步过来。
 
 7. **服务器。** 作者登录服务器，照抄运行：
 
@@ -30,6 +37,7 @@
    - <https://okuc.net/haifengbihua/>：海峰笔画主页，写着 1.1 和发布日期；
    - macOS 的终端命令 `curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash`：在一台 Mac 上运行，装好能打字；
    - <https://okuc.net/haifengwubi/>：码表一栏写着海峰笔画 1.1，链到海峰笔画主页；
+   - 海峰五笔主页导航里有“海峰笔画”，海峰笔画主页导航里有“海峰五笔”，都点得通；
    - <https://haifengbihua.com>：转到 <https://okuc.net/haifengbihua/>；
    - <https://okuc.net/haifengwubi/haifengbihua/>：转到 <https://okuc.net/haifengbihua/>；
    - Zenodo：见第 4 步。

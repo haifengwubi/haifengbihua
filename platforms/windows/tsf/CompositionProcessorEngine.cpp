@@ -484,7 +484,14 @@ HRESULT CCompositionProcessorEngine::CompartmentCallback(_In_ void *pv, REFGUID 
     else if (IsEqualGUID(guidCompartment, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION) ||
         IsEqualGUID(guidCompartment, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_SENTENCE))
     {
-        fakeThis->ConversionModeCompartmentUpdated(pThreadMgr);
+        // 没有文档在焦点上的时候，不跟着改。Chrome、Edge 一类程序先激活输入法、后出窗口，窗口刚拿到焦点时，
+        // 系统会把转换模式清成 0，并不是谁要换成英文。等文档有了焦点，OnSetFocus 把我们的状态写回去。
+        ITfDocumentMgr *pDocMgrFocus = nullptr;
+        if (pThreadMgr->GetFocus(&pDocMgrFocus) == S_OK && pDocMgrFocus)
+        {
+            fakeThis->ConversionModeCompartmentUpdated(pThreadMgr);
+            pDocMgrFocus->Release();
+        }
     }
     else if (IsEqualGUID(guidCompartment, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE))
     {
@@ -562,8 +569,8 @@ void CCompositionProcessorEngine::ConversionModeCompartmentUpdated(_In_ ITfThrea
 //
 // PublishInputMode
 //
-// 刚激活时，把我们定的初始状态（中文、半角字符、标点按设置）写进系统的转换模式。
-// 样例在这时反过来照系统的转换模式改自己的状态，而新打开的程序里转换模式是空的，
+// 把我们的状态（中英文、全半角、中英文标点）写进系统的转换模式：刚激活时写，焦点换到别的文档时也写。
+// 样例刚激活时反过来照系统的转换模式改自己的状态，而新打开的程序里转换模式是空的，
 // 一开始就被改成了英文。三项要一次写齐：只写一项，系统会马上通知回来，把其余两项当成关着。
 //----------------------------------------------------------------------------
 

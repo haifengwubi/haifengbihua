@@ -189,9 +189,9 @@ jobs:
           name: tests-windows
           path: tests
 
-      - name: 安装、切换、升级、与海峰五笔同装、各自卸载
+      - name: 安装、切换、打字、升级、与海峰五笔同装、各自卸载
         shell: pwsh
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
           $tip = '0804:{E9EF3E59-2F75-4842-B5EA-5F05BF554433}{B97D57C0-1AA9-4B9C-B816-327CE4522A3B}'
           $clsidKey = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{E9EF3E59-2F75-4842-B5EA-5F05BF554433}'

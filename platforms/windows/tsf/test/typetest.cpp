@@ -221,8 +221,6 @@ static void RunCases(Type type, bool isRealKeys)
 class TextStore : public ITextStoreACP, public ITfContextOwnerCompositionSink
 {
 public:
-    explicit TextStore(HWND hwnd) : _hwnd(hwnd) {}
-
     std::wstring text;
     LONG start = 0;
     LONG end = 0;
@@ -458,10 +456,9 @@ public:
         return S_OK;
     }
     STDMETHODIMP GetScreenExt(TsViewCookie, RECT *rect) override { SetRect(rect, 100, 100, 700, 500); return S_OK; }
-    STDMETHODIMP GetWnd(TsViewCookie, HWND *hwnd) override { *hwnd = _hwnd; return S_OK; }
+    STDMETHODIMP GetWnd(TsViewCookie, HWND *hwnd) override { *hwnd = g_window; return S_OK; }
 
 private:
-    HWND _hwnd;
     ITextStoreACPSink *_sink = nullptr;
     DWORD _lock = 0;
     bool _upgrade = false;
@@ -657,7 +654,8 @@ static long CompartmentValue(IUnknown *owner, REFGUID guid)
     return value;
 }
 
-static HWND CreateFrontWindow()
+// 开一个窗口，放到最前面。给了文档的，窗口拿到焦点时，系统就把焦点交给这个文档
+static HWND CreateFrontWindow(ITfThreadMgr *threadMgr, ITfDocumentMgr *docMgr)
 {
     WNDCLASSW wc = {};
     wc.lpfnWndProc = WndProc;
@@ -666,6 +664,16 @@ static HWND CreateFrontWindow()
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     RegisterClassW(&wc);
     HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"hfbh-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 640, 360, nullptr, nullptr, wc.hInstance, nullptr);
+    g_window = hwnd;
+    if (docMgr)
+    {
+        ITfDocumentMgr *previous = nullptr;
+        threadMgr->AssociateFocus(hwnd, docMgr, &previous);
+        if (previous)
+        {
+            previous->Release();
+        }
+    }
     ShowWindow(hwnd, SW_SHOWNORMAL);
     for (int i = 0; i < 20 && GetForegroundWindow() != hwnd; i++)
     {
@@ -679,7 +687,6 @@ static HWND CreateFrontWindow()
     }
     if (GetForegroundWindow() == hwnd)
     {
-        g_window = hwnd;
         g_deactivated = false;
         return hwnd;
     }
@@ -696,12 +703,7 @@ static HWND CreateFrontWindow()
 
 static int TestDirect()
 {
-    HWND hwnd = CreateFrontWindow();
-    if (!hwnd)
-    {
-        return 2;
-    }
-    SetFocus(hwnd);
+    // 照 Chrome 的次序：先激活 TSF 和输入法，再出窗口。窗口刚拿到焦点时，系统会把转换模式清成 0，输入法不该跟着变成英文
     ITfThreadMgrEx *threadMgr = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfThreadMgrEx, reinterpret_cast<void **>(&threadMgr));
     TfClientId clientId = TF_CLIENTID_NULL;
@@ -710,42 +712,12 @@ static int TestDirect()
         printf("取不到 TSF 线程管理器（0x%08lX）\n", static_cast<unsigned long>(hr));
         return 2;
     }
-
-    TextStore store(hwnd);
-    ITfDocumentMgr *docMgr = nullptr;
-    ITfContext *context = nullptr;
-    TfEditCookie cookie = 0;
-    hr = threadMgr->CreateDocumentMgr(&docMgr);
-    if (SUCCEEDED(hr))
-    {
-        hr = docMgr->CreateContext(clientId, 0, static_cast<ITextStoreACP *>(&store), &context, &cookie);
-    }
-    if (SUCCEEDED(hr))
-    {
-        hr = docMgr->Push(context);
-    }
-    if (SUCCEEDED(hr))
-    {
-        ITfDocumentMgr *previous = nullptr;
-        threadMgr->AssociateFocus(hwnd, docMgr, &previous);
-        if (previous)
-        {
-            previous->Release();
-        }
-        hr = threadMgr->SetFocus(docMgr);
-    }
-    if (FAILED(hr))
-    {
-        printf("建不起文字窗口（0x%08lX）\n", static_cast<unsigned long>(hr));
-        return 2;
-    }
-
-    // Windows Server 上键盘配置管理不可用，就自己建一个文本服务对象来激活
     ITfTextInputProcessorEx *tip = nullptr;
     hr = ActivateHaifengBihua(TF_IPPMF_FORPROCESS);
     Pump(500);
     if (FAILED(hr) || !HaifengBihuaActive(threadMgr))
     {
+        // 键盘配置管理不可用，就自己建一个文本服务对象来激活
         printf("键盘配置切换不了（0x%08lX），直接激活文本服务\n", static_cast<unsigned long>(hr));
         hr = CoCreateInstance(kClsid, nullptr, CLSCTX_INPROC_SERVER, IID_ITfTextInputProcessorEx, reinterpret_cast<void **>(&tip));
         if (SUCCEEDED(hr))
@@ -760,13 +732,38 @@ static int TestDirect()
         Pump(200);
     }
 
+    TextStore store;
+    ITfDocumentMgr *docMgr = nullptr;
+    ITfContext *context = nullptr;
+    TfEditCookie cookie = 0;
+    hr = threadMgr->CreateDocumentMgr(&docMgr);
+    if (SUCCEEDED(hr))
+    {
+        hr = docMgr->CreateContext(clientId, 0, static_cast<ITextStoreACP *>(&store), &context, &cookie);
+    }
+    if (SUCCEEDED(hr))
+    {
+        hr = docMgr->Push(context);
+    }
+    if (FAILED(hr))
+    {
+        printf("建不起文档（0x%08lX）\n", static_cast<unsigned long>(hr));
+        return 2;
+    }
+    HWND hwnd = CreateFrontWindow(threadMgr, docMgr);
+    if (!hwnd)
+    {
+        return 2;
+    }
+    Pump(500);
+
     ITfKeystrokeMgr *keystrokes = nullptr;
     threadMgr->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void **>(&keystrokes));
     CLSID foreground = {};
     hr = keystrokes->GetForeground(&foreground);
     printf("前台文本服务：%s（0x%08lX）\n", IsEqualCLSID(foreground, kClsid) ? "海峰笔画" : "不是海峰笔画", static_cast<unsigned long>(hr));
 
-    Report(CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE) == 1, "刚切换过来就是中文状态");
+    Report(CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE) == 1, "先激活输入法、后出窗口，一开始也是中文状态");
 
     for (const auto &route : kRoutes)
     {
@@ -805,7 +802,7 @@ static int TestDirect()
 static int TestWindow()
 {
     LoadLibraryW(L"msftedit.dll");
-    HWND hwnd = CreateFrontWindow();
+    HWND hwnd = CreateFrontWindow(nullptr, nullptr);
     if (!hwnd)
     {
         return 2;

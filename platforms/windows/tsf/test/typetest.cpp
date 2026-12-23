@@ -713,7 +713,7 @@ static int TestDirect()
         return 2;
     }
     ITfTextInputProcessorEx *tip = nullptr;
-    hr = ActivateHaifengBihua(TF_IPPMF_FORPROCESS);
+    hr = ActivateHaifengBihua(TF_IPPMF_FORSESSION);    // 只换本进程的，窗口拿到焦点时又会被系统换回去
     Pump(500);
     if (FAILED(hr) || !HaifengBihuaActive(threadMgr))
     {
@@ -761,7 +761,11 @@ static int TestDirect()
     threadMgr->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void **>(&keystrokes));
     CLSID foreground = {};
     hr = keystrokes->GetForeground(&foreground);
-    printf("前台文本服务：%s（0x%08lX）\n", IsEqualCLSID(foreground, kClsid) ? "海峰笔画" : "不是海峰笔画", static_cast<unsigned long>(hr));
+    if (FAILED(hr) || !IsEqualCLSID(foreground, kClsid))
+    {
+        printf("按键交不到海峰笔画手里（0x%08lX），打字测不了\n", static_cast<unsigned long>(hr));
+        return 2;
+    }
 
     Report(CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE) == 1, "先激活输入法、后出窗口，一开始也是中文状态");
 

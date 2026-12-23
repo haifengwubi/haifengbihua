@@ -49,7 +49,7 @@ STDAPI CSampleIME::OnActivated(_In_ REFCLSID clsid, _In_ REFGUID guidProfile, _I
     {
         _pCompositionProcessorEngine->ShowAllLanguageBarIcons();
 
-        _pCompositionProcessorEngine->ConversionModeCompartmentUpdated(_pThreadMgr);
+        _pCompositionProcessorEngine->PublishInputMode(_pThreadMgr);
     }
     else
     {
@@ -145,7 +145,7 @@ STDAPI CSampleIME::OnActivated(DWORD dwProfileType, LANGID langid, _In_ REFCLSID
     if (_pCompositionProcessorEngine)
     {
         _pCompositionProcessorEngine->ShowAllLanguageBarIcons();
-        _pCompositionProcessorEngine->ConversionModeCompartmentUpdated(_pThreadMgr);
+        _pCompositionProcessorEngine->PublishInputMode(_pThreadMgr);
     }
     return S_OK;
 }

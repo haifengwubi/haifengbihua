@@ -19,7 +19,19 @@ set(HFBH_PATCH "${CMAKE_MATCH_4}")
 if(HFBH_PATCH STREQUAL "")
     set(HFBH_PATCH 0)
 endif()
-set(HFBH_VERSION_COMMA "${CMAKE_MATCH_1},${CMAKE_MATCH_2},${HFBH_PATCH},0")
+set(HFBH_VERSION_COMMA "${CMAKE_MATCH_1},${CMAKE_MATCH_2},${HFBH_PATCH}")
+
+# 版本不变、只重打 Windows 安装包时，../RESPIN 写成“版本:打包号”，打包号从 2 起；版本一换，自动作废（见 RELEASING.md）。
+# 重打过的，版本显示成 1.1-2，文件版本的第四位也是打包号
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../RESPIN" HFBH_RESPIN LIMIT_COUNT 1)
+string(REGEX REPLACE ":.*" "" HFBH_RESPIN_VERSION "${HFBH_RESPIN}")
+string(REGEX REPLACE ".*:" "" HFBH_RESPIN_NUMBER "${HFBH_RESPIN}")
+if("${HFBH_RESPIN_VERSION}" STREQUAL "${HFBH_VERSION}")
+    set(HFBH_VERSION_COMMA "${HFBH_VERSION_COMMA},${HFBH_RESPIN_NUMBER}")
+    set(HFBH_VERSION "${HFBH_VERSION}-${HFBH_RESPIN_NUMBER}")
+else()
+    set(HFBH_VERSION_COMMA "${HFBH_VERSION_COMMA},0")
+endif()
 message(STATUS "海峰笔画 ${HFBH_VERSION}（${HFBH_VERSION_COMMA}）")
 configure_file(hfbh_version.h.in "${CMAKE_CURRENT_BINARY_DIR}/hfbh_version.h" @ONLY)
 
@@ -81,6 +93,12 @@ add_executable(hfbh-loadtest test/loadtest.cpp)
 target_compile_definitions(hfbh-loadtest PRIVATE UNICODE _UNICODE NDEBUG)
 target_compile_options(hfbh-loadtest PRIVATE /utf-8 /W3 /EHsc)
 target_link_libraries(hfbh-loadtest PRIVATE ole32 oleaut32 uuid)
+
+# 打字测试：装好后运行，把按键交给输入法，核对上屏的字（CI 用，不随安装包发布）
+add_executable(hfbh-typetest test/typetest.cpp)
+target_compile_definitions(hfbh-typetest PRIVATE UNICODE _UNICODE NDEBUG)
+target_compile_options(hfbh-typetest PRIVATE /utf-8 /W3 /EHsc)
+target_link_libraries(hfbh-typetest PRIVATE ole32 oleaut32 uuid user32)
 
 if(DEFINED BUILD_AS_ARM64X)
     set(ARM64X_TARGETS HaifengBihua)

@@ -1,0 +1,33 @@
+name: 换 Windows 安装包
+
+# 版本不变，只换这一版发布页上的 Windows 安装程序，用法见 RELEASING.md。只能手动运行。
+# 先照常编译、真装、真的打字，通过了才换。标签和发布页上别的文件不动。
+on:
+  workflow_dispatch:
+
+# 只有最后换文件的那一步要写权限
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+
+  replace:
+    needs: windows
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengBihua-Windows
+          path: build/windows
+
+      - name: 换掉安装程序和校验清单
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/respin_windows.sh build/windows

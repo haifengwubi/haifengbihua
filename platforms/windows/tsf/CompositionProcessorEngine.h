@@ -50,6 +50,7 @@ public:
     void SetLanguageBarStatus(DWORD status, BOOL isSet);
 
     void ConversionModeCompartmentUpdated(_In_ ITfThreadMgr *pThreadMgr);
+    void PublishInputMode(_In_ ITfThreadMgr *pThreadMgr);
 
     void ShowAllLanguageBarIcons();
     void HideAllLanguageBarIcons();

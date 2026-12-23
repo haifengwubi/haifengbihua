@@ -5,6 +5,7 @@
 ## 1.1（2026-12-22）
 
 - 新增 Windows 输入法：安装程序 `HaifengBihua-Setup.exe`，用于 Windows 10、11，x64 版和 Arm 版 Windows 都能装，32 位、64 位程序里都能用。说明见 `platforms/windows/README.md`。
+- Windows 安装程序 2026-12-23 重打过，打包号 1.1-2：新打开的程序里，一开始就是中文状态。原来是英文状态，要先按一下 Shift。码表和其他安装包没有变。
 - 新增 macOS 输入法：`HaifengBihua-macOS.zip`，用于 macOS 11 及以后，Apple 芯片与 Intel 通用，只装在当前用户名下；也可以在“终端”里用一条命令安装。说明见 `platforms/macos/README.md`。
 - 两个程序只有一个输入法“海峰笔画”，在设置里选五画（简化码，默认）或十画（全息码）；可与海峰五笔同时装。键位可选字母键（五画用 G H T Y N，十画另用 F J R U B）或主键盘的数字行；候选窗默认竖排、每页 9 个，候选旁边写还没打的那一段码。查码的规则与 `tools/lookup_ref.py` 相同。
 - 新增 Linux 安装包，两个输入法：“海峰笔画”打五画（简化码），“海峰十画”打十画（全息码）。IBus 用的是 `ibus-table-stroke-haifeng5`、`ibus-table-stroke-haifeng10`，Fcitx 5 用的是 `fcitx5-table-stroke-haifeng5`、`fcitx5-table-stroke-haifeng10`，各有 deb、rpm。安装和用法见 `platforms/linux/README.md`。

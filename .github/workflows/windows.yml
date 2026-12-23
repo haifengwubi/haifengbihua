@@ -125,6 +125,7 @@ jobs:
           $t = New-Item -ItemType Directory -Force build\windows\tests
           foreach ($arch in 'x86', 'x64', 'arm64') {
             Copy-Item "build\windows\$arch\Release\hfbh-loadtest.exe" "$t\hfbh-loadtest-$arch.exe"
+            Copy-Item "build\windows\$arch\Release\hfbh-typetest.exe" "$t\hfbh-typetest-$arch.exe"
           }
           Copy-Item build\windows\arm64\Release\hfbh-selftest.exe "$t\hfbh-selftest-arm64.exe"
           Copy-Item build\windows\arm64\Release\hfbh-coretest.exe "$t\hfbh-coretest-arm64.exe"
@@ -144,8 +145,13 @@ jobs:
           $first = Get-Content -Encoding UTF8 '全汉字笔画码表.txt' -TotalCount 1
           if ($first -notmatch '^# 全汉字笔画码表 (\d+\.\d+(\.\d+)?)$') { Write-Host "取不到版本号：$first"; exit 1 }
           $version = $Matches[1]
-          Write-Host "版本 $version"
-          $out = & $iscc "/DAppVersion=$version" platforms\windows\installer.iss 2>&1
+          $define = @("/DAppVersion=$version")
+          $respin = (Get-Content platforms\windows\RESPIN -TotalCount 1).Trim() -split ':'   # 版本不变、只重打安装包时用，见 RELEASING.md
+          if ($respin[0] -eq $version) {
+            $define = @("/DAppVersion=$version-$($respin[1])", "/DFileVersion=$((@($version -split '\.') + 0)[0..2] -join '.').$($respin[1])")
+          }
+          Write-Host "版本 $define"
+          $out = & $iscc @define platforms\windows\installer.iss 2>&1
           $code = $LASTEXITCODE
           $out | ForEach-Object { Write-Host $_ }
           if ($code -ne 0) { exit $code }
@@ -250,6 +256,21 @@ jobs:
           $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\海峰笔画设置.lnk"
           Check (Test-Path $shortcut) '开始菜单里有“海峰笔画设置”'
           LoadTests '首次安装'
+
+          # 真的打字，核对上屏的字。要占着前台窗口：先收起欢迎页；打字中途别的窗口跑到前面的，那一趟不算，重来；五趟都不成就跳过
+          Get-Process WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
+            foreach ($way in 'direct', 'window') {
+              $label = "$arch 程序里打字，$(if ($way -eq 'direct') { '经 TSF 交键' } else { '真的按键' })"
+              for ($i = 0; $i -lt 5; $i++) {
+                if ($i) { Start-Sleep -Seconds 5 }
+                Write-Host "----- $label -----"
+                & "tests\hfbh-typetest-$arch.exe" $way
+                if ($LASTEXITCODE -ne 2) { break }
+              }
+              if ($LASTEXITCODE -eq 2) { Write-Host "::warning::$label：没有测成" } else { Check ($LASTEXITCODE -eq 0) $label }
+            }
+          }
 
           # 升级安装：键盘列表不动
           Holders 'HaifengBihua.dll'

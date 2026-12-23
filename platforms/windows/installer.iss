@@ -1,5 +1,6 @@
 ; 海峰笔画 Windows 安装程序（Inno Setup 6.5 及以上），照搬海峰五笔的安装程序
 ; 由 GitHub Actions 调用：ISCC /DAppVersion=1.1 platforms\windows\installer.iss
+; 版本不变、只重打安装包时：ISCC /DAppVersion=1.1-2 /DFileVersion=1.1.0.2，文件版本的第四位是打包号（取自 RESPIN，见 RELEASING.md）
 ; 装入并注册输入法 DLL，再把“海峰笔画”加进当前用户的键盘列表（简化码、全息码在设置里选）：
 ;   x64 版 Windows：x64 版 DLL 供 64 位程序用，x86 版供 32 位程序用；
 ;   Arm 版 Windows：Arm64X 版 DLL 一个文件同时供 Arm64 程序和 x64 程序用，x86 版供 32 位程序用。
@@ -7,6 +8,9 @@
 
 #ifndef AppVersion
   #define AppVersion "0.0"
+#endif
+#ifndef FileVersion
+  #define FileVersion AppVersion
 #endif
 #define Root "..\.."
 
@@ -35,7 +39,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 CloseApplications=no
 ShowLanguageDialog=no
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#FileVersion}
 VersionInfoCompany=孙海峰
 VersionInfoDescription=海峰笔画安装程序
 VersionInfoCopyright=© 孙海峰，以 BSD 三条款许可发布

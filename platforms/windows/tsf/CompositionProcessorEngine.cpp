@@ -560,6 +560,46 @@ void CCompositionProcessorEngine::ConversionModeCompartmentUpdated(_In_ ITfThrea
 
 //+---------------------------------------------------------------------------
 //
+// PublishInputMode
+//
+// 刚激活时，把我们定的初始状态（中文、半角字符、标点按设置）写进系统的转换模式。
+// 样例在这时反过来照系统的转换模式改自己的状态，而新打开的程序里转换模式是空的，
+// 一开始就被改成了英文。三项要一次写齐：只写一项，系统会马上通知回来，把其余两项当成关着。
+//----------------------------------------------------------------------------
+
+void CCompositionProcessorEngine::PublishInputMode(_In_ ITfThreadMgr *pThreadMgr)
+{
+    if (!_pCompartmentConversion)
+    {
+        return;
+    }
+
+    BOOL isOpen = FALSE;
+    CCompartment CompartmentKeyboardOpen(pThreadMgr, _tfClientId, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE);
+    CompartmentKeyboardOpen._GetCompartmentBOOL(isOpen);
+
+    BOOL isDouble = FALSE;
+    CCompartment CompartmentDoubleSingleByte(pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentDoubleSingleByte);
+    CompartmentDoubleSingleByte._GetCompartmentBOOL(isDouble);
+
+    BOOL isPunctuation = FALSE;
+    CCompartment CompartmentPunctuation(pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentPunctuation);
+    CompartmentPunctuation._GetCompartmentBOOL(isPunctuation);
+
+    DWORD conversionMode = 0;
+    _pCompartmentConversion->_GetCompartmentDWORD(conversionMode);
+    DWORD wanted = (conversionMode & ~(TF_CONVERSIONMODE_NATIVE | TF_CONVERSIONMODE_FULLSHAPE | TF_CONVERSIONMODE_SYMBOL))
+        | (isOpen ? TF_CONVERSIONMODE_NATIVE : 0)
+        | (isDouble ? TF_CONVERSIONMODE_FULLSHAPE : 0)
+        | (isPunctuation ? TF_CONVERSIONMODE_SYMBOL : 0);
+    if (wanted != conversionMode)
+    {
+        _pCompartmentConversion->_SetCompartmentDWORD(wanted);
+    }
+}
+
+//+---------------------------------------------------------------------------
+//
 // PrivateCompartmentsUpdated()
 //
 //----------------------------------------------------------------------------

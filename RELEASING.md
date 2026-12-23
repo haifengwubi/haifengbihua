@@ -41,3 +41,16 @@
    - <https://haifengbihua.com>：转到 <https://okuc.net/haifengbihua/>；
    - <https://okuc.net/haifengwubi/haifengbihua/>：转到 <https://okuc.net/haifengbihua/>；
    - Zenodo：见第 4 步。
+
+# 版本不变，只换 Windows 安装程序
+
+只是 Windows 安装程序有错、码表和别的文件都没有动的时候，不必出新版：
+
+1. `platforms/windows/RESPIN` 写成“版本:打包号”，打包号从 2 起，版本一换自动作废。CHANGELOG 这一版里写明换了什么，连同新的打包号，如 1.1-2。
+2. 推上分支，等“Windows”通过。作者说“发”以后，并进 main。
+3. 在 Actions 页面选“换 Windows 安装包”，点 Run workflow，分支选 main。它重编、重测，通过了才换掉发布页上的安装程序和 SHA256SUMS.txt，并更新说明；标签和别的文件不动。
+4. 下载点每一版只同步一次，换过文件要作者在服务器上运行：
+
+   ```sh
+   sudo bash -c "$(sed 's/okuc-dl/okuc-bh/g' /srv/okuc-site/current/tools/okuc-dl-refresh.sh)"
+   ```

@@ -96,6 +96,14 @@ Downloads are on the [GitHub releases page](https://github.com/haifengwubi/haife
 
 **Windows 10 and 11**: `HaifengBihua-Setup.exe`. It installs on x64 and Arm Windows and works in both 32-bit and 64-bit programs. Run the installer and press Win+Space to switch to “海峰笔画” (Haifeng Stroke). The installer is not code-signed; if “Windows protected your PC” appears, check where the file came from, then click “More info → Run anyway”. Notes are in [platforms/windows/README.md](platforms/windows/README.md) (Chinese).
 
+It can also be installed from the terminal, without this warning: right-click the Start button, open “Terminal” (“Windows PowerShell” on Windows 10), paste the line below and press Enter.
+
+```powershell
+$f="$env:TEMP\HaifengBihua-Setup.exe"; irm https://okuc.net/haifengbihua/download/HaifengBihua-Setup.exe -OutFile $f; if($?){start $f}
+```
+
+While Smart App Control is on in Windows 11, unsigned programs can be neither installed nor run; Haifeng Stroke can only be used with it turned off.
+
 **macOS 11 and later**: run `curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash` in Terminal; or download `HaifengBihua-macOS.zip` (universal for Apple silicon and Intel), unzip it and double-click “海峰笔画”. Either way it installs for the current user only, needs no administrator password, and enables and switches to “海峰笔画”. The package has no Apple developer signature, so the system blocks the first double-click: go to System Settings → Privacy & Security, click “Open Anyway”, and open it again; the Terminal command is not blocked. Notes are in [platforms/macos/README.md](platforms/macos/README.md) (Chinese).
 
 On Windows and macOS there is a single input method, “海峰笔画”; its settings choose between five stroke classes (the simplified code, the default) and ten (the holographic code). Both can be installed alongside Haifeng Wubi.

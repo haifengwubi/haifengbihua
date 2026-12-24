@@ -114,7 +114,7 @@ U+5316	化	3280	3235,3215
 $f="$env:TEMP\HaifengBihua-Setup.exe"; irm https://okuc.net/haifengbihua/download/HaifengBihua-Setup.exe -OutFile $f; if($?){start $f}
 ```
 
-Windows 11 的“智能应用控制”开着时，没有签名的程序不能安装，也不能运行；要用海峰笔画，只能关掉它。
+Windows 11 的“智能应用控制”开着时，没有签名的程序不能安装，也不能运行，已经装好的也会失效；要用海峰笔画，只能关掉它，并且一直关着。
 
 **macOS 11 及以后**：在“终端”里运行 `curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash`；或下载 `HaifengBihua-macOS.zip`（Apple 芯片与 Intel 通用），解压后双击“海峰笔画”。两种都只装在当前账户下，不需要管理员密码，装好即启用并切换到“海峰笔画”。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”点“仍要打开”，再打开一次；用终端命令安装不会被拦。说明见 [platforms/macos/README.md](platforms/macos/README.md)。
 

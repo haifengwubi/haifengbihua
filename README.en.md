@@ -102,7 +102,7 @@ It can also be installed from the terminal, without this warning: right-click th
 $f="$env:TEMP\HaifengBihua-Setup.exe"; irm https://okuc.net/haifengbihua/download/HaifengBihua-Setup.exe -OutFile $f; if($?){start $f}
 ```
 
-While Smart App Control is on in Windows 11, unsigned programs can be neither installed nor run, and those already installed stop working. Haifeng Stroke can only be used while it stays turned off.
+While Smart App Control is on in Windows 11, unsigned programs can be neither installed nor run, and those already installed stop working. Haifeng Stroke can only be used with it turned off.
 
 **macOS 11 and later**: run `curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash` in Terminal; or download `HaifengBihua-macOS.zip` (universal for Apple silicon and Intel), unzip it and double-click “海峰笔画”. Either way it installs for the current user only, needs no administrator password, and enables and switches to “海峰笔画”. The package has no Apple developer signature, so the system blocks the first double-click: go to System Settings → Privacy & Security, click “Open Anyway”, and open it again; the Terminal command is not blocked. Notes are in [platforms/macos/README.md](platforms/macos/README.md) (Chinese).
 
